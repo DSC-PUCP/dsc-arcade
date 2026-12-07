@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { config } from '../../lib/config'
 import type { PrizeCtx } from '../../lib/prize'
 import { sfx } from '../../lib/sfx'
@@ -14,7 +14,9 @@ import { Resultado } from './components/Resultado'
 import { Emergencias, Interrupcion } from './components/Interrupcion'
 import './catering.css'
 
-export const CFG: ConfigCatering = config.games.catering
+// En desarrollo, ?catering_s=20 acorta la partida para probar el final sin esperar 90 s.
+const segundosDev = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get('catering_s')) || 0 : 0
+export const CFG: ConfigCatering = segundosDev ? { ...config.games.catering, gameSeconds: segundosDev } : config.games.catering
 
 type Pantalla = 'intro' | 'jugando' | 'fin'
 
@@ -101,11 +103,13 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
     return () => clearInterval(id)
   }, [fin])
 
+  const finRef = useRef(onFin)
+  useEffect(() => { finRef.current = onFin })
   useEffect(() => {
     if (!fin) return
-    const id = window.setTimeout(() => onFin(s), 300)
+    const id = window.setTimeout(() => finRef.current(s), 300)
     return () => clearTimeout(id)
-  }, [fin, s, onFin])
+  }, [fin, s])
 
   // Teclado: 1-2-3 para elegir; en una emergencia 1/Enter atiende y 2/Esc se queda.
   const enInterrupcion = s.fase === 'interrupcion'

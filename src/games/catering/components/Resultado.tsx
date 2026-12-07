@@ -1,24 +1,92 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { PrizeCtx } from '../../../lib/prize'
 import { Mascot } from '../../../components/Mascot'
 import { CONTENIDO } from '../../../data/catering'
+import { JUNTA } from '../../../data/catering/personajes'
 import { config } from '../../../lib/config'
-import { calcularReporte, type Estado } from '../engine'
+import { party } from '../../../lib/fx'
+import { sfx } from '../../../lib/sfx'
+import { emitBugle } from '../../../lib/bugle/bus'
+import { calcularReporte, type Estado, type Reporte } from '../engine'
+import { DiaEvento } from './DiaEvento'
 
 const CFG = config.games.catering
+const ICONO = { ok: '✅', meh: '⚠️', mal: '❌' } as const
 
-/** Pantalla final (versión simple; el reporte tipo periódico llega en la fase 4). */
+/** Día del evento (4 s) y luego el reporte tipo periódico estudiantil. */
 export function Resultado({ estado, onAgain, onPrize }: { estado: Estado; onAgain: () => void; onPrize: (c: PrizeCtx) => void }) {
   const r = useMemo(() => calcularReporte(estado, CONTENIDO, CFG), [estado])
+  const [verReporte, setVerReporte] = useState(false)
+
+  useEffect(() => {
+    emitBugle({ type: 'catering', puntaje: r.puntaje, rango: r.rango.nombre, titular: r.titular, momento: r.momento, premio: r.premio })
+  }, [r])
+
+  if (!verReporte) return <DiaEvento r={r} onDone={() => setVerReporte(true)} />
+  return <Periodico r={r} onAgain={onAgain} onPrize={onPrize} />
+}
+
+function Periodico({ r, onAgain, onPrize }: { r: Reporte; onAgain: () => void; onPrize: (c: PrizeCtx) => void }) {
+  useEffect(() => {
+    if (r.premio) {
+      sfx.win()
+      party()
+    } else sfx.lose()
+  }, [r.premio])
+
+  const extras = [
+    r.paseos > 0 && `🚶 Paseado por Cawama: ${r.paseos} ${r.paseos === 1 ? 'vez' : 'veces'}`,
+    r.correos > 0 && `✉️ Correos sin respuesta: ${r.correos}`,
+    r.desglose.abandonos > 0 && `👻 Personas que dejaste hablando solas: ${r.desglose.abandonos}`,
+  ].filter(Boolean) as string[]
+
   return (
-    <div className="center card pop" style={{ maxWidth: 820, margin: '0 auto' }}>
-      <Mascot mood={r.rango.bugle} size={140} className="bounce" />
-      <h2 style={{ fontSize: 48 }}>{r.rango.emoji} {r.rango.nombre}</h2>
-      <p style={{ margin: 0 }}>{r.titular}</p>
-      <span className="pill sun" style={{ fontSize: 28 }}>{r.puntaje} pts</span>
-      <div className="row" style={{ justifyContent: 'center' }}>
-        {r.premio && <button className="btn big sun" onClick={() => onPrize({ game: 'catering', gameLabel: '¿Y EL CATERING?', score: `${r.puntaje} pts` })}>🎡 Girar la ruleta</button>}
-        <button className="btn white" onClick={onAgain}>Jugar otra vez</button>
+    <div className="cat-diario card pop">
+      <header className="cat-diario-head">
+        <span>EL PUNTO PUCP</span>
+        <small>EDICIÓN ESPECIAL · {new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}</small>
+      </header>
+      <h1 className={`cat-titular ${r.secreto ? 'secreto' : ''}`}>{r.titular}</h1>
+      <p className="cat-bajada">📍 {r.lugar} · 👥 {r.asistentes} asistentes · ✨ Aura farmeada: +{r.aura}</p>
+
+      <div className="cat-diario-cols">
+        <section>
+          <ul className="cat-pilares">
+            {r.pilares.map((p) => (
+              <li key={p.pilar} className={p.estado}>
+                <span className="ico">{ICONO[p.estado]}</span>
+                <b>{p.emoji} {p.nombre}</b>
+                <span className="val">{p.valor}</span>
+                <span className="frase">{p.frase}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="cat-momento">
+            <b>📸 Momento de la semana</b>
+            <p>{r.momento}</p>
+          </div>
+          {extras.length > 0 && <div className="row" style={{ gap: 8 }}>{extras.map((x) => <span key={x} className="pill">{x}</span>)}</div>}
+        </section>
+
+        <aside className="center cat-puntaje">
+          <Mascot mood={r.rango.bugle} size={120} className="bounce" />
+          <div className="cat-rango">{r.rango.emoji} {r.rango.nombre}</div>
+          <p style={{ margin: 0 }}>“{r.rango.frase}”</p>
+          <span className="pill sun" style={{ fontSize: 36 }}>{r.puntaje} pts</span>
+          <small className="muted">
+            Base {r.desglose.base} + asistencia {r.desglose.asistencia} + aura {r.desglose.aura}
+            {r.desglose.abandonos ? ` − abandonos ${r.desglose.abandonos * 20}` : ''}
+            {r.desglose.caos ? ` + caos ${r.desglose.caos}` : ''}
+            {r.desglose.pasillo ? ' · ×0,8 pasillo' : ''}
+            {r.desglose.reja ? ' · −50 reja' : ''}
+          </small>
+          {r.premio ? (
+            <button className="btn big sun" autoFocus onClick={() => onPrize({ game: 'catering', gameLabel: '¿Y EL CATERING?', score: `${r.puntaje} pts` })}>🎡 Girar la ruleta</button>
+          ) : (
+            <span className="muted">Necesitas {CFG.prizeMinScore} pts para la ruleta.<br />{JUNTA.vice}: “¿otra vuelta?”</span>
+          )}
+          <button className="btn white" autoFocus={!r.premio} onClick={onAgain}>Organizar otra 🔁</button>
+        </aside>
       </div>
     </div>
   )

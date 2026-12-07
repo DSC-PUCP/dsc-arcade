@@ -111,3 +111,37 @@
 .cat-int-btns { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
 .cat-int-btns .btn { display: flex; align-items: center; gap: 12px; }
 .cat-emerg { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- día del evento ---------- */
+.cat-dia { max-width: 1240px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; cursor: pointer; }
+.cat-dia-escena { height: clamp(300px, calc(100vh - 300px), 520px); align-items: flex-end; justify-content: center; }
+.cat-escena > .cat-dia-banner { position: absolute; top: 18px; left: 50%; translate: -50% 0; background: var(--sun); border: var(--border); border-radius: 12px; padding: 6px 26px; font-family: var(--f-display); font-weight: 800; font-size: 34px; box-shadow: var(--shadow); rotate: -2deg; }
+.cat-dia-gente { display: flex; flex-wrap: wrap; gap: 4px; max-width: 60%; font-size: 52px; align-self: flex-end; padding-bottom: 20px; }
+.cat-dia-mesa { display: flex; flex-direction: column; align-items: center; background: white; border: var(--border); border-radius: 16px; padding: 8px 18px; box-shadow: var(--shadow); font-size: 48px; margin-bottom: 26px; }
+.cat-dia-mesa small { font-size: 16px; font-weight: 800; }
+.cat-dia-premio { font-size: 110px; margin-bottom: 20px; filter: drop-shadow(5px 5px 0 var(--ink)); }
+.cat-escena > .cat-dia-reja { position: absolute; right: 20px; top: 90px; background: var(--coral); border: var(--border); border-radius: 12px; padding: 6px 14px; font-weight: 900; font-size: 22px; }
+.cat-dia-barra { height: 10px; border: var(--border); border-radius: 999px; overflow: hidden; background: white; }
+.cat-dia-barra div { height: 100%; background: var(--lime); animation: cat-llenar linear both; }
+@keyframes cat-llenar { from { width: 0; } to { width: 100%; } }
+
+/* ---------- reporte: periódico ---------- */
+.cat-diario { max-width: 1180px; width: 100%; margin: 0 auto; background: #fffdf5; display: flex; flex-direction: column; gap: 12px; }
+.cat-diario-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 4px double var(--ink); padding-bottom: 6px; }
+.cat-diario-head span { font-family: var(--f-display); font-weight: 800; font-size: 34px; letter-spacing: .04em; }
+.cat-diario-head small { font-weight: 800; opacity: .7; }
+.cat-titular { font-size: clamp(34px, 4vw, 54px); line-height: 1.02; text-transform: uppercase; }
+.cat-titular.secreto { background: linear-gradient(90deg, #ffd23f, #fff3b0, #ffd23f); border: var(--border); border-radius: 14px; padding: 6px 14px; }
+.cat-bajada { margin: 0; font-weight: 800; font-size: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.cat-diario-cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; }
+.cat-diario-cols section { display: flex; flex-direction: column; gap: 12px; }
+.cat-pilares { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cat-pilares li { display: grid; grid-template-columns: 30px 210px 46px 1fr; gap: 8px; align-items: center; font-size: 18px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; background: white; }
+.cat-pilares li.ok { background: #eaffe6; } .cat-pilares li.mal { background: #ffecec; }
+.cat-pilares .val { font-family: var(--f-display); font-weight: 800; font-size: 22px; text-align: right; }
+.cat-pilares .frase { font-size: 17px; }
+.cat-momento { background: var(--lilac); border: var(--border); border-radius: 14px; padding: 8px 14px; rotate: -.6deg; }
+.cat-momento p { margin: 4px 0 0; font-size: 20px; font-weight: 700; }
+.cat-puntaje { gap: 10px; border-left: 2px dashed var(--ink); padding-left: 18px; }
+.cat-rango { font-family: var(--f-display); font-weight: 800; font-size: 34px; }
+@media (max-width: 900px) { .cat-diario-cols { grid-template-columns: 1fr; } .cat-pilares li { grid-template-columns: 30px 1fr 46px; } .cat-pilares .frase { grid-column: 1 / -1; } }
