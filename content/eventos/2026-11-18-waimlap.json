@@ -1,0 +1,24 @@
+{
+  "nombre": "WAIMLAP × DSC PUCP",
+  "fecha": "2026-11-18",
+  "tipo": "evento",
+  "descripcion": "Participación de DSC PUCP en WAIMLAP, con ponencias, intercambio y presentación de proyectos.",
+  "publicado": true,
+  "fotos": [
+    {
+      "imagen": "/galeria/waimlap-03.webp"
+    },
+    {
+      "imagen": "/galeria/waimlap-05.webp"
+    },
+    {
+      "imagen": "/galeria/waimlap-07.webp"
+    },
+    {
+      "imagen": "/galeria/waimlap-08.webp"
+    },
+    {
+      "imagen": "/galeria/waimlap-09.webp"
+    }
+  ]
+}

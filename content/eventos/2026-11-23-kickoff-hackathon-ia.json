@@ -1,0 +1,18 @@
+{
+  "nombre": "Kickoff del Hackathon IA PUCP",
+  "fecha": "2026-11-23",
+  "tipo": "hackathon",
+  "descripcion": "Sesión de lanzamiento y presentación de retos del Hackathon IA PUCP.",
+  "publicado": true,
+  "fotos": [
+    {
+      "imagen": "/galeria/hackathon-ia-01.webp"
+    },
+    {
+      "imagen": "/galeria/hackathon-ia-04.webp"
+    },
+    {
+      "imagen": "/galeria/hackathon-ia-07.webp"
+    }
+  ]
+}
