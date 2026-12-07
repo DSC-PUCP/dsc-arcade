@@ -13,9 +13,10 @@ export type BugleEvent =
   | { type: 'ganador_debug'; jugador: string; bugs: number }
   | { type: 'respuesta'; juego: string; acierto: boolean; detalle: string }
   | { type: 'quiz'; juego: string; correctas: number; total: number }
+  | { type: 'catering'; puntaje: number; rango: string; titular: string; momento: string; premio: boolean }
 
 /** Eventos que justifican hablar ya (si pasó el tiempo mínimo entre frases). */
-export const BIG_EVENTS: BugleEvent['type'][] = ['ruleta', 'record', 'speedrun', 'ganador_debug', 'eliminado', 'quiz', 'debug_inicio']
+export const BIG_EVENTS: BugleEvent['type'][] = ['ruleta', 'record', 'speedrun', 'ganador_debug', 'eliminado', 'quiz', 'debug_inicio', 'catering']
 
 type Listener = (e: BugleEvent) => void
 const listeners = new Set<Listener>()
@@ -50,5 +51,6 @@ export function describeEvent(e: BugleEvent): string {
     case 'ganador_debug': return `Debug Challenge: ${e.jugador} GANÓ con ${e.bugs} bugs chapados`
     case 'respuesta': return `${e.juego}: ${e.acierto ? 'acertó' : 'falló'} (${e.detalle})`
     case 'quiz': return `${e.juego}: terminó la partida con ${e.correctas} de ${e.total} correctas`
+    case 'catering': return `¿Y EL CATERING?: organizó su hackathon y sacó ${e.puntaje} puntos (${e.rango}). Titular: "${e.titular}". Momento de la semana: ${e.momento}${e.premio ? ' Ganó la ruleta.' : ''}`
   }
 }
