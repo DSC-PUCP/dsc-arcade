@@ -12,6 +12,7 @@ import { Calendario } from './components/Calendario'
 import { Escena } from './components/Escena'
 import { Resultado } from './components/Resultado'
 import { Emergencias, Interrupcion } from './components/Interrupcion'
+import { Notificaciones } from './components/Notificaciones'
 import './catering.css'
 
 // En desarrollo, ?catering_s=20 acorta la partida para probar el final sin esperar 90 s.
@@ -128,26 +129,42 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
   }, [enInterrupcion])
 
   useEffect(() => {
-    if (enInterrupcion) sfx.error()
+    if (enInterrupcion) sfx.vibra()
   }, [enInterrupcion])
 
-  // Sonidos de la decisión.
-  const fbTipo = s.feedback?.tipo
+  // Sonidos: resultado de la decisión, carta nueva, notificaciones y cuenta regresiva.
+  const fb = s.feedback
+  const fbSonido = fb ? (fb.anim === 'sello' || fb.anim === 'billete' || fb.anim === 'dorado' ? fb.anim : fb.tipo === 'tiempo' || fb.tipo === 'abandono' ? 'mal' : 'ok') : null
   useEffect(() => {
-    if (!fbTipo) return
-    if (fbTipo === 'tiempo' || fbTipo === 'abandono') sfx.error()
-    else sfx.ok()
-  }, [fbTipo, s.elecciones.length, s.bitacora.length])
+    if (!fbSonido) return
+    if (fbSonido === 'mal') sfx.error()
+    else if (fbSonido === 'ok') sfx.ok()
+    else sfx[fbSonido]()
+  }, [fbSonido, s.turno])
+  const cartaId = s.carta?.id
+  useEffect(() => {
+    if (cartaId) sfx.whoosh()
+  }, [cartaId, s.turno])
+  const ultimaNotif = s.notifs.at(-1)?.uid ?? 0
+  useEffect(() => {
+    if (ultimaNotif) sfx.notif()
+  }, [ultimaNotif])
 
   const t = tarjetaActual(s, CONTENIDO)
   const opciones = opcionesVisibles(s, CONTENIDO)
   const d = dia(s, CFG)
   const left = s.carta ? Math.max(0, s.carta.limite - s.carta.transcurrido) : 0
   const interrupcion = s.interrupcion ? CONTENIDO.interrupciones.find((x) => x.id === s.interrupcion!.id) : undefined
+  const panico = d > CFG.days - 3
+  const urgente = s.fase === 'carta' && left > 0 && left <= 2 ? Math.ceil(left * 2) : 0
+  useEffect(() => {
+    if (urgente) sfx.tick()
+  }, [urgente])
   const emergencias = s.emergencias.map((e) => ({ ...e, titulo: CONTENIDO.interrupciones.find((x) => x.id === e.id)?.titulo ?? e.id }))
 
   return (
-    <div className={`cat-juego ${d > CFG.days - 3 ? 'panico' : ''}`}>
+    <div className={`cat-juego ${panico ? 'panico' : ''}`}>
+      {panico && <span className="cat-panico wiggle">🔥 MODO PÁNICO 🔥</span>}
       <div className="cat-top">
         <Calendario dia={d} dias={CFG.days} />
         <span className="pill lilac">✨ Aura {s.stats.aura}</span>
@@ -156,7 +173,10 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
       <TimerBar left={s.fase === 'carta' ? left : 0} total={s.carta?.limite ?? 1} />
       <Emergencias items={emergencias} onAtender={(id) => dispatch({ type: 'atenderEmergencia', id })} />
 
-      <Escena estado={s} tarjeta={t} globo={globo(s, CONTENIDO)} />
+      <div className="cat-escena-wrap">
+        <Escena estado={s} tarjeta={t} globo={globo(s, CONTENIDO)} />
+        {s.fase === 'carta' && <div key={s.turno} className="cat-barrido" aria-hidden />}
+      </div>
 
       <div className="cat-opciones">
         {s.fase === 'carta' && opciones.map((o, i) => (
@@ -167,6 +187,7 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
         ))}
       </div>
 
+      <Notificaciones items={s.notifs} data={CONTENIDO.notificaciones} onClic={(uid) => { sfx.hint(); dispatch({ type: 'clicNotif', uid }) }} />
       {interrupcion && s.interrupcion && (
         <Interrupcion
           data={interrupcion}

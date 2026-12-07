@@ -145,3 +145,21 @@
 .cat-puntaje { gap: 10px; border-left: 2px dashed var(--ink); padding-left: 18px; }
 .cat-rango { font-family: var(--f-display); font-weight: 800; font-size: 34px; }
 @media (max-width: 900px) { .cat-diario-cols { grid-template-columns: 1fr; } .cat-pilares li { grid-template-columns: 30px 1fr 46px; } .cat-pilares .frase { grid-column: 1 / -1; } }
+
+/* ---------- juice ---------- */
+.cat-escena-wrap { position: relative; }
+.cat-barrido { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: var(--radius); z-index: 6; }
+.cat-barrido::before, .cat-barrido::after { content: ''; position: absolute; top: -20%; height: 140%; width: 34%; background: var(--lime); border-left: var(--border); border-right: var(--border); transform: skewX(-18deg); animation: cat-barrer .32s ease-in both; }
+.cat-barrido::after { background: var(--green); width: 12%; animation-delay: .04s; }
+@keyframes cat-barrer { from { left: -40%; } to { left: 130%; } }
+
+.cat-notifs { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.cat-notif { pointer-events: auto; position: absolute; max-width: 280px; text-align: left; display: flex; flex-direction: column; gap: 2px; background: white; border: var(--border); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); cursor: pointer; animation: cat-pegar .35s cubic-bezier(.2,1.6,.4,1) both, cat-despegar .4s ease-in 4.6s both; }
+.cat-notif b { font-size: 13px; color: var(--indigo); }
+.cat-notif.clic { background: var(--sun); outline: 3px dashed var(--ink); outline-offset: 3px; }
+.cat-notif.clic:hover { transform: scale(1.05); }
+@keyframes cat-pegar { from { transform: scale(.3) translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cat-despegar { to { transform: translateY(-14px) scale(.9); opacity: 0; } }
+
+.cat-panico { position: absolute; top: -8px; left: 50%; translate: -50% 0; z-index: 8; background: var(--coral); border: var(--border); border-radius: 999px; padding: 2px 18px; font-weight: 900; font-size: 20px; box-shadow: 3px 3px 0 var(--ink); }
+.cat-juego.panico .cat-faltan { animation: shake .5s infinite; }

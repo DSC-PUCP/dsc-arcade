@@ -54,6 +54,8 @@ export interface Estado {
   elecciones: TipoOpcion[]
   ultimoPersonaje: string | null
   aviso: { texto: string; hasta: number } | null
+  /** Cuántas tarjetas han salido (sirve de clave para animaciones y sonidos). */
+  turno: number
 }
 
 export type Accion =
@@ -183,6 +185,7 @@ export function crearEstado(c: Contenido, cfg: ConfigCatering, semilla = Date.no
     elecciones: [],
     ultimoPersonaje: null,
     aviso: null,
+    turno: 0,
   }
   for (const p of PILARES) s.stats[p] = 15 + Math.floor(rand(s) * 11)
   sacarCarta(s, c, cfg)
@@ -264,6 +267,7 @@ function sacarCarta(s: Estado, c: Contenido, cfg: ConfigCatering) {
   const visibles = t.opciones.map((o, i) => [o, i] as const).filter(([o]) => cumple(s, o.si, cfg)).map(([, i]) => i)
   const limite = segundosDecision(s, t, cfg)
   s.carta = { id: t.id, orden: barajar(s, visibles), transcurrido: 0, limite }
+  s.turno++
   s.fase = 'carta'
   s.ultimoPersonaje = t.personaje ?? null
   programarInterrupcion(s, t, c, cfg)
@@ -431,7 +435,7 @@ function clicNotif(s: Estado, uid: number, c: Contenido, cfg: ConfigCatering) {
   const data = c.notificaciones.find((x) => x.id === n.id)
   if (!data?.clic) return
   const ef = aplicar(s, data.clic, c, cfg, 'notif')
-  const resumen = Object.entries(ef).filter(([, v]) => v).map(([k, v]) => `${v! > 0 ? '+' : ''}${v} ${k}`).join(' ')
+  const resumen = Object.entries(ef).filter(([, v]) => v).map(([k, v]) => `${v! > 0 ? '+' : ''}${v} ${k === 'aura' ? 'Aura' : c.reporte.pilares[k as Pilar].nombre}`).join(' ')
   s.aviso = { texto: `${data.clic.texto}${resumen ? ` (${resumen})` : ''}`, hasta: s.t + 1.6 }
 }
 
