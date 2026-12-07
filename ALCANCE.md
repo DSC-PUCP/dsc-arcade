@@ -22,6 +22,7 @@ DSC Arcade es una aplicación web única y reutilizable para los stands de DSC P
 - 2 personas de DSC: una atrae, otra facilita (el “encargado”).
 - Funciona **offline** una vez cargada; los QR se escanean con el celular del participante.
 - Contenido **agnóstico al lugar**: sin referencias a PUCP en los juegos (sí en el branding DSC PUCP).
+  - **Excepción (2026-12-07): “¿Y EL CATERING?”** se ambienta en la PUCP (pabellón V, campus). Personas y áreas reales van **siempre con nombre parodia** (Ing. Rodado, DOES, Alberto Cawama, FECI…; tabla en `SPEC_JUEGO_Y_EL_CATERING.md` §7.0). Sponsors sin marcas reales.
 
 ## 4. Alcance
 
