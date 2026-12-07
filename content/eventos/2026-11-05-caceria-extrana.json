@@ -1,0 +1,21 @@
+{
+  "nombre": "Cacería extraña",
+  "fecha": "2026-11-05",
+  "tipo": "comunidad",
+  "descripcion": "Una actividad de integración y exploración en equipo.",
+  "publicado": true,
+  "fotos": [
+    {
+      "imagen": "/galeria/caceria-02.webp"
+    },
+    {
+      "imagen": "/galeria/caceria-04.webp"
+    },
+    {
+      "imagen": "/galeria/caceria-05.webp"
+    },
+    {
+      "imagen": "/galeria/caceria-06.webp"
+    }
+  ]
+}

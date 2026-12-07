@@ -1,0 +1,15 @@
+{
+  "nombre": "NASA Space Apps Challenge",
+  "fecha": "2026-11-15",
+  "tipo": "hackathon",
+  "descripcion": "La comunidad DSC PUCP participó en una jornada de colaboración y desarrollo para NASA Space Apps Challenge.",
+  "publicado": true,
+  "fotos": [
+    {
+      "imagen": "/galeria/nasa-01.webp"
+    },
+    {
+      "imagen": "/galeria/nasa-04.webp"
+    }
+  ]
+}
