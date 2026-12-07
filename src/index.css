@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* ---------- Galería ---------- */
+.gallery, .gallery .react-photo-album { width: 100%; min-width: 0; }
 .gallery-title { font-size: clamp(36px, 6vw, 64px); }
 .gallery-lede { margin: 0; font-size: clamp(18px, 2.2vw, 22px); }
 .hub-footer { display: flex; justify-content: center; margin-top: 36px; }
