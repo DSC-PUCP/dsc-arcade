@@ -189,6 +189,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 @media (max-width: 600px) {
+  .gallery { width: calc(100vw - 32px); }
   .gallery-header { gap: 10px; }
   .gallery-mascot { display: none; }
   .gallery .react-photo-album--photo { border-radius: 12px; }
