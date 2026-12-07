@@ -40,7 +40,7 @@ test('la misma semilla da la misma partida', () => {
   const a = crearEstado(BASE, CFG, 42)
   const b = crearEstado(BASE, CFG, 42)
   assert.deepEqual(a, b)
-  for (const v of Object.values(a.stats).slice(0, 7)) assert.ok(v >= 10 && v <= 20)
+  for (const v of Object.values(a.stats).slice(0, 7)) assert.ok(v >= 15 && v <= 25)
   assert.equal(a.stats.aura, 0)
   assert.equal(a.fase, 'carta')
   assert.equal(a.carta!.limite, CFG.firstDecisionSeconds, 'la primera tarjeta da más tiempo')

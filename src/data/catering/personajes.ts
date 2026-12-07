@@ -22,6 +22,7 @@ const lista: Personaje[] = [
   { id: 'chipchevere', nombre: 'ChipChévere S.A.C.', rol: 'Sponsor de hardware', emoji: '💾', color: '#7be36f', alAbandonar: 'Me llevo las laptops, ¿ya?' },
   { id: 'codocorp', nombre: 'CodoCorp', rol: 'Le das la mano…', emoji: '🤝', color: '#ffd23f', alAbandonar: 'Ya que te vas… ¿me cargas esto?' },
   { id: 'chamba', nombre: 'Corporación Chamba Infinita', rol: 'Sponsor malvado', emoji: '🧐', color: '#ff6b6b', alAbandonar: 'Muajaja. Igual te cobro el tiempo.' },
+  { id: 'mentora', nombre: 'Mentora Senior', rol: 'Egresada, ahora en una big tech', emoji: '👩‍💼', color: '#b9b3ff', alAbandonar: 'Ok… búscame en LinkedIn.' },
   // Agrupaciones (nombres por confirmar)
   { id: 'dsc_uni', nombre: 'Rep. DSC UNI', rol: 'Aliado para difusión', emoji: '🤖', color: '#ff9f9f' },
   { id: 'dsc_utp', nombre: 'Rep. DSC UTP', rol: 'Rival amistoso', emoji: '🏁', color: '#ffd23f' },

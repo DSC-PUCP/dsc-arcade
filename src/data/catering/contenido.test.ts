@@ -5,6 +5,7 @@ import { CONTENIDO } from './index.ts'
 import { LOCACIONES } from './locaciones.ts'
 import { crearEstado, opcionesVisibles, paso, type Estado } from '../../games/catering/engine.ts'
 import type { ConfigCatering, Resultado } from '../../games/catering/tipos.ts'
+import { simular } from '../../games/catering/simulador.ts'
 
 const CFG: ConfigCatering = {
   gameSeconds: 90, days: 14, secondsPerDecision: [5, 4, 3], decisionSpeedupDays: [8, 12],
@@ -88,4 +89,39 @@ test('cadena de la transcripción: DOES cancela → ruteo → Rodado reserva', (
   assert.ok([...rutas.get('Ir con el Ing. Rodado')!].some((t) => /Respuesta correcta/.test(t)))
   assert.ok([...rutas.get('Ir con Alberto Cawama')!].some((t) => /sábado/.test(t)))
   assert.equal(rutas.get('Volver a DOES')!.size, 2, 'DOES es 50/50')
+})
+
+test('balance: jugar bien gana la ruleta seguido; al azar casi nunca; sin jugar, nunca', () => {
+  const buena = simular('buena', 60)
+  const azar = simular('azar', 60)
+  const quieto = simular('quieto', 30)
+  assert.ok(buena.ruleta >= 0.35, `buena gana poco: ${buena.ruleta}`)
+  assert.ok(buena.promedio > azar.promedio + 120, 'jugar bien debe notarse')
+  assert.ok(azar.ruleta <= 0.15, `al azar gana mucho: ${azar.ruleta}`)
+  assert.equal(quieto.ruleta, 0)
+  assert.ok(quieto.promedio < 300)
+})
+
+test('el paseo de Cawama: pedir el Auditorio lleva al correo y casi nunca funciona', () => {
+  let s: Estado = crearEstado(CONTENIDO, CFG, 5)
+  s = { ...s, carta: null, cola: ['feci_espacio'], fase: 'feedback', feedback: { texto: '', efectos: {}, tipo: 'normal', restante: 0.05 } }
+  s = paso(s, { type: 'tick', dt: 0.1 }, CONTENIDO, CFG)
+  const ops = opcionesVisibles(s, CONTENIDO)
+  const dorada = ops.findIndex((o) => o.dorada)
+  assert.ok(dorada >= 0, 'la opción dorada aparece')
+  s = paso(s, { type: 'elegir', i: dorada }, CONTENIDO, CFG)
+  assert.ok(s.flags.includes('paseo_cawama'))
+  while (s.fase === 'feedback') s = paso(s, { type: 'tick', dt: 0.1 }, CONTENIDO, CFG)
+  assert.equal(s.carta?.id, 'cawama_correo')
+  // La reunión: 3 burbujas sin opciones; 3 % de "CAWAMA DIJO SÍ".
+  let si = 0
+  for (let seed = 0; seed < 400; seed++) {
+    let x: Estado = { ...s, semilla: seed, carta: null, cola: ['cawama_reunion'], fase: 'feedback', feedback: { texto: '', efectos: {}, tipo: 'normal', restante: 0.05 } }
+    x = paso(x, { type: 'tick', dt: 0.1 }, CONTENIDO, CFG)
+    assert.equal(opcionesVisibles(x, CONTENIDO).length, 0)
+    while (x.fase === 'carta') x = paso(x, { type: 'tick', dt: 0.1 }, CONTENIDO, CFG)
+    if (x.flags.includes('cawama_si')) si++
+    else assert.equal(x.contadores.paseos, 1)
+  }
+  assert.ok(si > 0 && si < 30, `Cawama dijo sí ${si}/400 veces`)
 })

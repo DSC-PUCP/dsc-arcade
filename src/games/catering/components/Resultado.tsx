@@ -12,6 +12,7 @@ import { DiaEvento } from './DiaEvento'
 
 const CFG = config.games.catering
 const ICONO = { ok: '✅', meh: '⚠️', mal: '❌' } as const
+const fechaHoy = () => new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** Día del evento (4 s) y luego el reporte tipo periódico estudiantil. */
 export function Resultado({ estado, onAgain, onPrize }: { estado: Estado; onAgain: () => void; onPrize: (c: PrizeCtx) => void }) {
@@ -44,7 +45,7 @@ function Periodico({ r, onAgain, onPrize }: { r: Reporte; onAgain: () => void; o
     <div className="cat-diario card pop">
       <header className="cat-diario-head">
         <span>EL PUNTO PUCP</span>
-        <small>EDICIÓN ESPECIAL · {new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}</small>
+        <small>EDICIÓN ESPECIAL · {fechaHoy()}</small>
       </header>
       <h1 className={`cat-titular ${r.secreto ? 'secreto' : ''}`}>{r.titular}</h1>
       <p className="cat-bajada">📍 {r.lugar} · 👥 {r.asistentes} asistentes · ✨ Aura farmeada: +{r.aura}</p>

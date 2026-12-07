@@ -184,7 +184,7 @@ export function crearEstado(c: Contenido, cfg: ConfigCatering, semilla = Date.no
     ultimoPersonaje: null,
     aviso: null,
   }
-  for (const p of PILARES) s.stats[p] = 10 + Math.floor(rand(s) * 11)
+  for (const p of PILARES) s.stats[p] = 15 + Math.floor(rand(s) * 11)
   sacarCarta(s, c, cfg)
   return s
 }

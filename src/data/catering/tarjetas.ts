@@ -146,6 +146,433 @@ export const TARJETAS: Tarjeta[] = [
     sinRespuesta: { texto: 'El guardia volvió a revisar la lista. Tampoco.', reponer: true },
   },
 
+  // ---------- Espacio: el V, la FECI y el paseo de Cawama ----------
+
+  // Mini consejo del V: Beltrón + Bartola + El Otro Coordinador
+  {
+    id: 'consejo_v', tipo: 'encuentro', personaje: 'beltron', locacion: 'pabellon_v', peso: 1.5,
+    globo: 'Somos tres coordinadores. Necesitas los tres votos.',
+    requiere: { sinFlags: ['espacio_v'] },
+    opciones: [
+      { texto: 'Traer café para los tres', tipo: 'buena', resultados: [
+        { prob: 75, exito: true, texto: 'Tres votos a favor. ¡Stand junto al V!', efectos: { espacio: 25, permisos: 5 }, flags: ['espacio_v'], anim: 'sello' },
+        { prob: 25, texto: 'El Otro Coordinador no toma café. 2 a 1.', efectos: { espacio: 10 } },
+      ] },
+      { texto: 'Mandar un correo formal a los tres', tipo: 'normal', resultados: [
+        { prob: 50, texto: 'Respondieron dos. Algo es algo.', efectos: { espacio: 12 } },
+        { prob: 50, texto: 'Se fue a spam. Los tres.', contadores: { correos: 1 } },
+      ] },
+      { texto: 'Decidirlo con piedra, papel o tijera', tipo: 'absurda', resultados: [
+        { prob: 15, exito: true, texto: 'Ganaste a los tres. Con tijera.', efectos: { espacio: 22, aura: 12 }, flags: ['espacio_v'], anim: 'sello', momento: 'Ganaste un espacio en el V jugando piedra, papel o tijera contra tres coordinadores.' },
+        { prob: 85, texto: 'Beltrón sacó piedra. Fin de la reunión.', efectos: { aura: 4 }, relacion: -1 },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Votaron sin ti. Ganó “lo vemos la otra semana”.', reponer: true },
+  },
+
+  {
+    id: 'bartola_wifi', tipo: 'encuentro', personaje: 'bartola', locacion: 'pabellon_v',
+    globo: '¿Y el wifi? Yo soy de Telecom, yo veo el wifi.',
+    opciones: [
+      { texto: 'Necesitamos red para 150 laptops.', tipo: 'buena', resultados: [
+        { prob: 70, exito: true, texto: 'Te puso un router dedicado. Bartola, crack.', efectos: { espacio: 12, jurados: 3 }, cara: 'feliz' },
+        { prob: 30, texto: '“El router es del 2014, pero aguanta.”', efectos: { espacio: 5 } },
+      ] },
+      { texto: 'Usaremos datos del celular.', tipo: 'normal', resultados: [{ texto: '“Valiente.” Te mira con pena.', efectos: { espacio: 2 } }] },
+      { texto: '¿El wifi se puede bajar de internet?', tipo: 'absurda', resultados: [
+        { texto: 'Bartola se tomó cinco minutos de silencio.', efectos: { aura: 5 }, relacion: -1, momento: 'Le preguntaste al coordinador de Telecom si el wifi se puede bajar de internet.' },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Bartola se fue a reiniciar un router.' },
+  },
+
+  {
+    id: 'otro_coord', tipo: 'encuentro', personaje: 'otro_coord', locacion: 'pabellon_v',
+    globo: 'Hola. Soy el otro coordinador. ¿Te acuerdas de mí?',
+    opciones: [
+      { texto: '¡Claro! Usted es clave, ingeniero.', tipo: 'buena', resultados: [
+        { prob: 75, exito: true, texto: 'Se emocionó. Te prestó un aula de Electrónica.', efectos: { espacio: 15 }, cara: 'feliz', relacion: 1 },
+        { prob: 25, texto: '“¿Cómo me llamo?” …Silencio.', efectos: { espacio: 3 }, cara: 'molesto' },
+      ] },
+      { texto: 'Perdón, ¿y usted es…?', tipo: 'normal', resultados: [{ texto: '“Nadie se acuerda.” Igual firmó.', efectos: { espacio: 6 } }] },
+      { texto: '¿Usted es Beltrón con lentes?', tipo: 'absurda', resultados: [
+        { texto: '“…” Se fue. Sin firmar.', efectos: { aura: 4 }, relacion: -2, momento: 'Confundiste a El Otro Coordinador con Beltrón con lentes.' },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Pasó a tu lado. Tampoco lo reconociste.' },
+  },
+
+  {
+    id: 'solario_ext', tipo: 'encuentro', personaje: 'solario', locacion: 'campus',
+    globo: 'Tengo tres extensiones y un proyector. ¿Te sirven?',
+    opciones: [
+      { texto: '¡Sí! Las cuido con mi vida.', tipo: 'buena', resultados: [
+        { texto: 'Enchufes para todos. Aula +1 nivel.', efectos: { espacio: 10 }, cara: 'feliz' },
+      ] },
+      { texto: 'Solo el proyector, gracias.', tipo: 'normal', resultados: [{ texto: 'Proyector conseguido. Enchufes, no.', efectos: { espacio: 5 } }] },
+      { texto: '¿Y una máquina de cancha?', tipo: 'absurda', resultados: [
+        { prob: 15, exito: true, texto: 'Tenía una. Nadie sabe por qué.', efectos: { catering: 15, aura: 10 }, momento: 'Solario te prestó una máquina de canchita para la hackathon.' },
+        { prob: 85, texto: '“No, joven.” Se llevó las extensiones.', efectos: { aura: 3 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Se las prestó a otra agrupación. Ni modo.' },
+  },
+
+  // La FECI: aquí brilla la opción dorada del Auditorio
+  {
+    id: 'feci_espacio', tipo: 'encuentro', locacion: 'feci', peso: 2,
+    globo: 'Estás en la FECI. Al fondo, el Auditorio brilla.',
+    requiere: { sinFlags: ['espacio_v', 'cawama_si'] },
+    opciones: [
+      { texto: 'Pedir el Auditorio FECI ✨', tipo: 'absurda', dorada: true, resultados: [
+        { texto: 'Correo enviado a Cawama ✉️', flags: ['paseo_cawama'], contadores: { correos: 1 }, anim: 'correo', siguiente: 'cawama_correo', reponer: true },
+      ] },
+      { texto: 'Ir al V con Beltrón', tipo: 'buena', resultados: [{ texto: 'Buena decisión. Al V.', siguiente: 'consejo_v' }] },
+      { texto: 'Pedir aula en DOES', tipo: 'normal', resultados: [{ texto: 'A sacar ticket.', siguiente: 'does_reserva' }] },
+    ],
+    sinRespuesta: { texto: 'Te quedaste mirando el Auditorio. Brillaba.', reponer: true },
+  },
+
+  // §7.6 El Paseo de Cawama
+  {
+    id: 'cawama_correo', tipo: 'correo', personaje: 'cawama', locacion: 'oficina_cawama', encadenada: true,
+    globo: 'Para: Cawama · Asunto: Auditorio 🙏 · Leído: ❌',
+    opciones: [
+      { texto: 'Reenviar con copia a su secretaria', tipo: 'normal', resultados: [
+        { prob: 60, texto: 'Respuesta: “Mejor conversemos en persona.”', contadores: { correos: 1 }, siguiente: 'cawama_persona' },
+        { prob: 40, texto: 'Leído por la secretaria. Cawama: ❌', contadores: { correos: 1 } },
+      ] },
+      { texto: 'Soltar a Cawama e ir con Rodado', tipo: 'buena', resultados: [{ texto: 'Sabia decisión. Rodado te espera.', siguiente: 'rodado_espacio', efectos: { aura: 3 } }] },
+      { texto: 'Mandarle un sticker de Bugle', tipo: 'absurda', resultados: [
+        { prob: 20, texto: '“Jaja. Conversemos en persona.”', efectos: { aura: 6 }, siguiente: 'cawama_persona' },
+        { prob: 80, texto: 'Leído: ❌. Ni el sticker.', efectos: { aura: 3 }, contadores: { correos: 1 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Pasó un día. Leído: ❌', dias: 1, contadores: { correos: 1 } },
+  },
+  {
+    id: 'cawama_persona', tipo: 'encuentro', personaje: 'cawama', locacion: 'feci', encadenada: true,
+    globo: 'Mejor lo conversamos en persona. ¿Mañana 7:30 a.m.?',
+    opciones: [
+      { texto: 'Ahí estaré, ingeniero.', tipo: 'normal', resultados: [{ texto: 'Te levantaste a las 5. Perdiste un día.', dias: 1, siguiente: 'cawama_reunion' }] },
+      { texto: 'Mejor voy con Beltrón.', tipo: 'buena', resultados: [{ texto: '“Como gustes.” Al V.', siguiente: 'consejo_v' }] },
+      { texto: '¿No puede ser por Zoom?', tipo: 'absurda', resultados: [{ texto: '“Ese correo no me llegó.”', contadores: { correos: 1 }, efectos: { aura: 4 }, siguiente: 'cawama_correo' }] },
+    ],
+    sinRespuesta: { texto: '“Entonces el lunes.” El evento es el viernes.', dias: 1, contadores: { paseos: 1 } },
+  },
+  {
+    id: 'cawama_reunion', tipo: 'reunion', personaje: 'cawama', locacion: 'oficina_cawama', encadenada: true,
+    globo: '',
+    burbujas: ['Qué gusto verte. ¿Un cafecito?', 'El auditorio es muy solicitado, ¿sabes?', 'Mira, te propongo algo…'],
+    opciones: [],
+    sinRespuesta: [
+      { prob: 97, texto: '“Podemos verlo el sábado.” El evento es el viernes.', efectos: { espacio: 2 }, contadores: { paseos: 1 }, cara: 'feliz', bugle: 'sad', momento: 'Fuiste a una reunión a las 7:30 a.m. con Cawama. “Podemos verlo el sábado.”' },
+      { prob: 3, texto: 'CAWAMA DIJO SÍ. El Auditorio FECI es tuyo.', efectos: { espacio: 50, aura: 100 }, flags: ['cawama_si', 'espacio_v'], anim: 'dorado', bugle: 'party', momento: 'Lo imposible: Cawama te dio el Auditorio FECI.' },
+    ],
+  },
+
+  {
+    id: 'rodado_favor', tipo: 'encuentro', personaje: 'rodado', locacion: 'pabellon_v',
+    globo: '¿Me ayudas con un favorcito? Son 40 sillas.',
+    requiere: { flags: ['espacio_v'], sinFlags: ['favor_rodado'] },
+    opciones: [
+      { texto: '¡Claro, ingeniero! Al toque.', tipo: 'buena', resultados: [
+        { texto: 'Sillas movidas. Rodado gestionó tus pases.', efectos: { permisos: 20 }, relacion: 1, flags: ['favor_rodado'], cara: 'feliz' },
+      ] },
+      { texto: 'Le mando a un cachimbo.', tipo: 'normal', resultados: [{ texto: 'El cachimbo movió 12 sillas y desapareció.', efectos: { permisos: 5 }, flags: ['favor_rodado'] }] },
+      { texto: 'Solo si me carga en las sillas.', tipo: 'absurda', resultados: [
+        { texto: '“…” Te mira fijo. Te vas.', efectos: { aura: 5 }, relacion: -1, flags: ['favor_rodado'] },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Rodado movió las sillas solo. Suspiró fuerte.', relacion: -1, flags: ['favor_rodado'] },
+  },
+
+  // ---------- Sponsors (arquetipos) ----------
+
+  {
+    id: 'entregables', tipo: 'encuentro', personaje: 'entregables', locacion: 'san_isidro',
+    globo: 'Pongo S/ 2000. Quiero mi logo en polos, afiche… y tu frente.',
+    opciones: [
+      { texto: 'Polos y afiche, sí. Frente, no.', tipo: 'buena', resultados: [
+        { prob: 75, exito: true, texto: '“Acepto. Por ahora.” ¡Trato!', efectos: { sponsors: 22 }, cara: 'feliz' },
+        { prob: 25, texto: 'Pidió tres entregables más. Firmaste por cansancio.', efectos: { sponsors: 12, difusion: -3 } },
+      ] },
+      { texto: 'Le paso la propuesta por correo.', tipo: 'normal', resultados: [{ texto: 'Respondió con 14 cambios. Algo es algo.', efectos: { sponsors: 8 } }] },
+      { texto: 'Le ofrezco tatuarme el logo.', tipo: 'absurda', resultados: [
+        { prob: 15, exito: true, texto: 'Aceptó. Es temporal. Creo.', efectos: { sponsors: 30, aura: 10 }, momento: 'Te tatuaste (temporal) el logo del Sr. Entregables para cerrar el sponsorship.' },
+        { prob: 85, texto: '“Eso no es un entregable.” Se fue.', efectos: { aura: 4 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Te mandó un Excel con 40 entregables.', efectos: { sponsors: 3 } },
+  },
+
+  {
+    id: 'chill', tipo: 'llamada', personaje: 'chill', locacion: 'zoom',
+    globo: 'Normal, normal. Mándame el deck cuando puedas.',
+    opciones: [
+      { texto: 'Te lo mando ahorita mismo.', tipo: 'buena', resultados: [
+        { prob: 60, exito: true, texto: '“Normal. Va.” Y sí respondió. Milagro.', efectos: { sponsors: 18 }, cara: 'feliz' },
+        { prob: 40, texto: 'Nunca respondió el correo. Normal.', contadores: { correos: 1 } },
+      ] },
+      { texto: 'Te lo mando el lunes.', tipo: 'normal', resultados: [{ texto: '“Normal.” Nadie mandó nada.', efectos: { sponsors: 3 } }] },
+      { texto: 'Te lo mando por audio de WhatsApp.', tipo: 'absurda', resultados: [
+        { prob: 20, exito: true, texto: '“Normal.” Le encantó. Puso plata.', efectos: { sponsors: 15, aura: 6 } },
+        { prob: 80, texto: 'Audio de 7 minutos. Lo escuchó en x2. Nada.', efectos: { aura: 3 } },
+      ] },
+    ],
+    sinRespuesta: { texto: '“Normal, cuando puedas.” Nunca pudiste.' },
+  },
+
+  {
+    id: 'chipchevere', tipo: 'encuentro', personaje: 'chipchevere', locacion: 'san_isidro',
+    globo: 'Te presto 20 laptops. Solo una charlita de 2 horitas.',
+    opciones: [
+      { texto: 'Trato: laptops y charla de 20 minutos.', tipo: 'buena', resultados: [
+        { prob: 70, exito: true, texto: '“Chévere.” Laptops y un mentor de regalo.', efectos: { sponsors: 15, jurados: 8 }, cara: 'feliz' },
+        { prob: 30, texto: 'La charla duró 2 horas igual.', efectos: { sponsors: 12, difusion: -3 } },
+      ] },
+      { texto: 'Acepto las 2 horitas.', tipo: 'normal', resultados: [{ texto: 'Dos horas de charla sobre chips. Laptops ok.', efectos: { sponsors: 12, jurados: 3 } }] },
+      { texto: '¿Y si las laptops dan la charla?', tipo: 'absurda', resultados: [
+        { texto: '“Eso es… innovador.” No.', efectos: { aura: 4 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Le prestó las laptops a DSC UTP.', efectos: { sponsors: -2 } },
+  },
+
+  {
+    id: 'codocorp', tipo: 'encuentro', personaje: 'codocorp', locacion: 'san_isidro',
+    globo: '¡Claro que los apoyamos! Ya que estamos… ¿una cosita?',
+    opciones: [
+      { texto: 'Aceptar el apoyo', tipo: 'buena', resultados: [{ texto: 'Te dio la mano. Ya va por el codo.', efectos: { sponsors: 15 }, siguiente: 'codocorp_2' }] },
+      { texto: 'Pedir el apoyo por escrito', tipo: 'normal', resultados: [{ texto: 'Por escrito: “una cosita”. Eso dice.', efectos: { sponsors: 8 } }] },
+      { texto: 'Darle la mano y salir corriendo', tipo: 'absurda', resultados: [
+        { texto: 'Te alcanzó en el ascensor.', efectos: { aura: 5 }, siguiente: 'codocorp_2' },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Te abrazó. Ahora eres parte de CodoCorp.' },
+  },
+  {
+    id: 'codocorp_2', tipo: 'encuentro', personaje: 'codocorp', locacion: 'san_isidro', encadenada: true, segundos: 4,
+    globo: 'Ya que estamos… ¿un stand más grande? ¿Y 5 posts?',
+    opciones: [
+      { texto: 'Hasta aquí nomás, gracias.', tipo: 'buena', resultados: [{ texto: '“Ok, ok.” Te soltó el codo.', efectos: { sponsors: 3 } }] },
+      { texto: 'Bueno, ya que estamos…', tipo: 'normal', resultados: [{ texto: '+Plata, −tiempo. Perdiste un día.', efectos: { sponsors: 12 }, dias: 1 }] },
+      { texto: 'Pedirle el hombro también', tipo: 'absurda', resultados: [
+        { prob: 30, exito: true, texto: 'Se lo dio. CodoCorp patrocina hasta el hombro.', efectos: { sponsors: 18, aura: 8 } },
+        { prob: 70, texto: '“Eso ya es mucho.” Se ofendió.', efectos: { sponsors: -5, aura: 4 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Aceptaste en silencio. Ya son 8 posts.', efectos: { difusion: -4 } },
+  },
+
+  // C5 · Corporación Chamba Infinita
+  {
+    id: 'chamba', tipo: 'encuentro', personaje: 'chamba', locacion: 'san_isidro',
+    globo: 'S/ 100. A cambio: 10 posts, stand de 8 horas y nuestro nombre.',
+    opciones: [
+      { texto: 'Gracias, pero no.', tipo: 'buena', resultados: [{ texto: 'Dignidad intacta. Billetera, también vacía.', efectos: { aura: 5 }, relacion: -1 }] },
+      { texto: 'Negociemos: 3 posts y S/ 300.', tipo: 'normal', resultados: [
+        { prob: 50, texto: '“Muajaja… acepto.” Trato justo (raro).', efectos: { sponsors: 15 } },
+        { prob: 50, texto: '“S/ 90 y 12 posts.” Empeoró.', efectos: { sponsors: 3 } },
+      ] },
+      { texto: '¡Acepto todo!', tipo: 'absurda', resultados: [
+        { texto: 'S/ 100. Bugle llora sobre el billete.', efectos: { sponsors: 5, difusion: -15 }, anim: 'billete', bugle: 'sad', momento: 'Aceptaste 10 posts, 8 horas de stand y cambiar el nombre de la hackathon por S/ 100.' },
+      ] },
+    ],
+    sinRespuesta: { texto: '“El silencio es un sí.” Te mandó el contrato.', efectos: { difusion: -5 } },
+  },
+
+  {
+    id: 'mentora_zoom', tipo: 'llamada', personaje: 'mentora', locacion: 'zoom',
+    globo: 'Me encantaría ser jurado. ¿Qué día era?',
+    opciones: [
+      { texto: 'El viernes. Le mando invitación ya.', tipo: 'buena', resultados: [
+        { prob: 75, exito: true, texto: 'Confirmada. Trae a dos colegas.', efectos: { jurados: 22 }, cara: 'feliz' },
+        { prob: 25, texto: '“Ese día viajo.” Recomendó a alguien.', efectos: { jurados: 8 } },
+      ] },
+      { texto: 'Le confirmo luego.', tipo: 'normal', resultados: [{ texto: 'Se le olvidó. A ti también.', efectos: { jurados: 4 } }] },
+      { texto: 'Cuando usted quiera, la esperamos.', tipo: 'absurda', resultados: [
+        { texto: 'Llegó el sábado. Muy puntual.', efectos: { aura: 4 }, momento: 'Le dijiste a la jurado que viniera cuando quisiera. Llegó el sábado.' },
+      ] },
+    ],
+    sinRespuesta: { texto: '“¿Hola? ¿Se congeló?” Colgó.', efectos: { jurados: -2 } },
+  },
+
+  // ---------- Agrupaciones ----------
+
+  // C9 · IEEE CS PUCP
+  {
+    id: 'ieee_pucp', tipo: 'encuentro', personaje: 'ieee_pucp', locacion: 'campus',
+    globo: '¿Les ayudamos con la difusión?',
+    opciones: [
+      { texto: '¡Sí! Co-posteamos.', tipo: 'buena', resultados: [{ exito: true, texto: 'Post compartido. Y te consiguieron un mentor.', efectos: { difusion: 20, jurados: 5 }, cara: 'feliz' }] },
+      { texto: 'Lo vemos.', tipo: 'normal', resultados: [{ texto: 'Lo vieron. Nada más.' }] },
+      { texto: 'No, gracias, somos autosuficientes.', tipo: 'absurda', resultados: [
+        { texto: 'Bugle: “¿Por qué?”', efectos: { difusion: -10, aura: 3 }, bugle: 'sad', momento: 'Le dijiste a IEEE CS PUCP que no necesitabas ayuda. Necesitabas ayuda.' },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Igual compartieron. Son buena gente.', efectos: { difusion: 8 } },
+  },
+  {
+    id: 'ieee_utec', tipo: 'encuentro', personaje: 'ieee_utec', locacion: 'campus', peso: 0.7,
+    globo: '(Te dejó en visto.)',
+    opciones: [
+      { texto: 'Insistir con cariño', tipo: 'buena', resultados: [
+        { prob: 25, exito: true, texto: '¡Respondió! “👍”. Histórico.', efectos: { difusion: 10, aura: 5 } },
+        { prob: 75, texto: 'Visto. Otra vez.', efectos: { aura: 1 } },
+      ] },
+      { texto: 'Mandarle un meme', tipo: 'normal', resultados: [{ texto: 'Reaccionó con 👀. Nada más.', efectos: { difusion: 2 } }] },
+      { texto: 'Llamarle a las 3 a.m.', tipo: 'absurda', resultados: [
+        { texto: 'Contestó dormido: “sí, sí, comparto”. No compartió.', efectos: { aura: 5 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Visto a las 11:58 p. m.' },
+  },
+  {
+    id: 'dsc_uni', tipo: 'encuentro', personaje: 'dsc_uni', locacion: 'campus',
+    globo: 'Compartimos tu post, causa. ¿Compartes el nuestro?',
+    opciones: [
+      { texto: 'Obvio, alianza de DSCs.', tipo: 'buena', resultados: [{ exito: true, texto: 'Alianza sellada. Llegaste a la UNI.', efectos: { difusion: 18 }, cara: 'feliz' }] },
+      { texto: 'Mañana lo comparto.', tipo: 'normal', resultados: [{ texto: 'Lo compartiste en historias. 24 horas.', efectos: { difusion: 6 } }] },
+      { texto: 'Solo si el nuestro va primero.', tipo: 'absurda', resultados: [
+        { texto: 'Publicaron los dos a la vez. Empate.', efectos: { difusion: 5, aura: 3 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Compartieron el suyo. El tuyo, no.' },
+  },
+  {
+    id: 'dsc_utp', tipo: 'encuentro', personaje: 'dsc_utp', locacion: 'campus',
+    globo: '¿Co-organizamos? Nuestro logo un poquito más grande, nomás.',
+    opciones: [
+      { texto: 'Co-organizamos, logos del mismo tamaño.', tipo: 'buena', resultados: [
+        { prob: 70, exito: true, texto: 'Trato. Mitad de la chamba, doble difusión.', efectos: { difusion: 15, sponsors: 5 } },
+        { prob: 30, texto: 'Su logo salió más grande igual.', efectos: { difusion: 10 } },
+      ] },
+      { texto: 'Lo conversamos.', tipo: 'normal', resultados: [{ texto: 'Publicaron su hackathon el mismo día.', efectos: { difusion: -5 } }] },
+      { texto: 'Solo si nuestro logo es 3D.', tipo: 'absurda', resultados: [
+        { texto: 'Hicieron un logo 3D. Ahora es más grande.', efectos: { difusion: 8, aura: 5 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'DSC UTP publicó su hackathon el mismo día 👀', efectos: { difusion: -5 } },
+  },
+
+  // ---------- Junta, difusión, premio ----------
+
+  {
+    id: 'junta_afiche', tipo: 'encuentro', personaje: 'junta', locacion: 'junta',
+    globo: 'Vice: quién se encarga del afiche',
+    opciones: [
+      { texto: 'Yo lo hago hoy.', tipo: 'buena', resultados: [
+        { prob: 75, exito: true, texto: 'Afiche bacán. Hasta tiene tipografía.', efectos: { difusion: 18 } },
+        { prob: 25, texto: 'Lo hiciste a las 3 a.m. Se nota.', efectos: { difusion: 8 } },
+      ] },
+      { texto: 'Esperar a que alguien responda', tipo: 'normal', resultados: [{ texto: 'Vice: “…” · Vice: “ya lo hago yo”', efectos: { difusion: 12 } }] },
+      { texto: 'Que lo haga Bugle', tipo: 'absurda', resultados: [
+        { prob: 30, exito: true, texto: 'Bugle hizo el mejor afiche de la historia.', efectos: { difusion: 20, aura: 8 }, bugle: 'party' },
+        { prob: 70, texto: 'Bugle no tiene dedos.', efectos: { aura: 4 }, bugle: 'sad' },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Vice: “ya lo hago yo”', efectos: { difusion: 8 } },
+  },
+  {
+    id: 'junta_pizzas', tipo: 'encuentro', personaje: 'junta', locacion: 'junta',
+    globo: 'Presi: ¿pedimos 200 pizzas con la plata del premio?',
+    opciones: [
+      { texto: 'No. El premio no se toca.', tipo: 'buena', resultados: [{ texto: 'Sabio. El premio sigue vivo.', efectos: { premio: 8 } }] },
+      { texto: 'Mitad pizza, mitad premio.', tipo: 'normal', resultados: [{ texto: 'Equilibrio perfecto. Nadie está feliz.', efectos: { catering: 12, premio: -6 } }] },
+      { texto: '¡200 pizzas! ¡Que viva la hackathon!', tipo: 'absurda', resultados: [
+        { texto: 'Hay pizza para un año. Premio: un abrazo.', efectos: { catering: 30, premio: -25, aura: 5 }, momento: 'Gastaste la plata del premio en 200 pizzas. El ganador recibió un abrazo.' },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Vice: “¿quién pidió 200 pizzas?”', efectos: { catering: 15, premio: -15 } },
+  },
+  {
+    id: 'junta_premio', tipo: 'encuentro', personaje: 'junta', locacion: 'junta',
+    globo: 'Vice: ¿y qué premio ponemos?',
+    opciones: [
+      { texto: 'Laptop, si los sponsors ponen.', tipo: 'buena', resultados: [
+        { si: { min: { sponsors: 45 } }, exito: true, texto: '¡Hay laptop! El premio ahora sí motiva.', efectos: { premio: 30 }, anim: 'sello' },
+        { si: { max: { sponsors: 44 } }, texto: '¿Con qué sponsors? Premio: un vale.', efectos: { premio: 8 } },
+      ] },
+      { texto: 'Polo DSC y gloria eterna.', tipo: 'normal', resultados: [{ texto: 'La gloria eterna no se puede vender.', efectos: { premio: 12 } }] },
+      { texto: 'Un llavero de Bugle.', tipo: 'absurda', resultados: [
+        { prob: 20, exito: true, texto: 'Se volvió objeto de culto. Todos lo quieren.', efectos: { premio: 18, difusion: 8, aura: 8 } },
+        { prob: 80, texto: 'Es un llavero. De Bugle. No oficial.', efectos: { premio: 3, aura: 3 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Nadie decidió. El premio es “la experiencia”.' },
+  },
+  {
+    id: 'dco_post', tipo: 'encuentro', personaje: 'dco', locacion: 'dco',
+    globo: 'Podemos publicarlo en canales oficiales. Llene el formulario F-27.',
+    requiere: { flags: ['dco_ok'] },
+    opciones: [
+      { texto: 'Lleno el F-27 ahorita.', tipo: 'buena', resultados: [{ exito: true, texto: 'Publicado en el boletín oficial. ¡Difusión real!', efectos: { difusion: 18 }, anim: 'sello' }] },
+      { texto: '¿No hay un F-26 más corto?', tipo: 'normal', resultados: [{ texto: 'El F-26 pide el F-27.', efectos: { difusion: 3 } }] },
+      { texto: 'Llenarlo con lapicero de gel verde', tipo: 'absurda', resultados: [{ texto: '“Solo tinta azul.” Rechazado.', efectos: { aura: 4 } }] },
+    ],
+    sinRespuesta: { texto: 'El formulario venció. Pida el F-28.' },
+  },
+  {
+    id: 'cachimbo', tipo: 'encuentro', personaje: 'bugle', locacion: 'campus', peso: 0.8,
+    globo: 'Un cachimbo pregunta: “¿Qué es una hackathon?”',
+    opciones: [
+      { texto: 'Explicarle e inscribirlo al toque', tipo: 'buena', resultados: [{ texto: 'Se inscribió con 6 amigos.', efectos: { difusion: 10 } }] },
+      { texto: 'Darle el link y seguir', tipo: 'normal', resultados: [{ texto: 'Lo guardó en favoritos. Para siempre.', efectos: { difusion: 3 } }] },
+      { texto: '“Es un hackeo pero con maratón”', tipo: 'absurda', resultados: [
+        { texto: 'Llegó en zapatillas de running.', efectos: { difusion: 4, aura: 5 }, momento: 'Le explicaste a un cachimbo que una hackathon es un hackeo con maratón. Llegó a correr.' },
+      ] },
+    ],
+    sinRespuesta: { texto: 'El cachimbo se fue a un taller de Excel.' },
+  },
+  {
+    id: 'parcial', tipo: 'encuentro', personaje: 'bugle', locacion: 'salon_pepita', peso: 0.8,
+    globo: 'Recordatorio: parcial de Algoritmia mañana 🙃',
+    requiere: { dias: [4, 11] },
+    opciones: [
+      { texto: 'Estudiar un ratito y volver', tipo: 'buena', resultados: [{ texto: 'Aprobaste. Bugle orgulloso.', efectos: { aura: 6 }, bugle: 'party' }] },
+      { texto: 'Organizar y rezar', tipo: 'normal', resultados: [{ texto: 'Sacaste 11. La hackathon avanzó.', efectos: { difusion: 5, sponsors: 3 } }] },
+      { texto: 'Hacer una hackathon del parcial', tipo: 'absurda', resultados: [
+        { texto: 'El profe no entendió. Tú tampoco.', efectos: { aura: 6 } },
+      ] },
+    ],
+    sinRespuesta: { texto: 'Se te pasó el parcial. Y el día.', dias: 1 },
+  },
+
+  // ---------- Golpes de suerte (una tecla) ----------
+
+  // C10 · El post viral
+  {
+    id: 'suerte_viral', tipo: 'suerte', personaje: 'bugle', locacion: 'junta', segundos: 3.5,
+    globo: 'Tu afiche de las 3 a.m. con un error se volvió meme.',
+    opciones: [{ texto: 'Aprovechar el meme', tipo: 'buena', resultados: [
+      { prob: 70, exito: true, texto: '¡Viral! Llegaste hasta Arequipa.', efectos: { difusion: 20 }, bugle: 'party' },
+      { prob: 30, texto: 'Ahora todos creen que es un evento de memes.', efectos: { difusion: 10 } },
+    ] }],
+    sinRespuesta: { texto: 'El meme se aprovechó solo.', efectos: { difusion: 12 } },
+  },
+  {
+    id: 'suerte_lluvia', tipo: 'suerte', personaje: 'bugle', locacion: 'campus', segundos: 3.5,
+    globo: 'Llueve en Lima. Sí, en serio.',
+    opciones: [{ texto: 'Sacar el paraguas (no tienes)', tipo: 'normal', resultados: [{ texto: 'Nadie sale de su casa. −Asistencia.', efectos: { difusion: -8 }, bugle: 'sad' }] }],
+    sinRespuesta: { texto: 'Te mojaste. La difusión también.', efectos: { difusion: -8 } },
+  },
+  {
+    id: 'suerte_plata', tipo: 'suerte', personaje: 'bugle', locacion: 'campus', segundos: 3.5,
+    globo: 'Bugle encontró S/ 50 en su capucha.',
+    opciones: [{ texto: '¡Para el catering!', tipo: 'buena', resultados: [{ texto: 'Alcanzó para gaseosas. Bugle, héroe.', efectos: { catering: 8, sponsors: 3 }, bugle: 'party' }] }],
+    sinRespuesta: { texto: 'Bugle se compró un helado. Merecido.', efectos: { aura: 2 } },
+  },
+  {
+    id: 'suerte_inscritos', tipo: 'suerte', personaje: 'bugle', locacion: 'junta', segundos: 3.5,
+    globo: '📈 +40 inscritos en una hora.',
+    opciones: [{ texto: 'Revisar quiénes son', tipo: 'normal', resultados: [
+      { prob: 60, texto: '35 son reales. ¡Bacán!', efectos: { difusion: 10 } },
+      { prob: 40, texto: '38 son bots. Pero cuentan, ¿no?', efectos: { difusion: 4 } },
+    ] }],
+    sinRespuesta: { texto: 'No revisaste. Mejor así.', efectos: { difusion: 6 } },
+  },
+
   // ---------- Ruteo (solo entran por una interrupción o una cadena) ----------
 
   // C3 · Ruteo · ¡DOES canceló!

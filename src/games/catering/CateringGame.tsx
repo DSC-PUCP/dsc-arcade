@@ -16,7 +16,7 @@ import './catering.css'
 
 // En desarrollo, ?catering_s=20 acorta la partida para probar el final sin esperar 90 s.
 const segundosDev = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get('catering_s')) || 0 : 0
-export const CFG: ConfigCatering = segundosDev ? { ...config.games.catering, gameSeconds: segundosDev } : config.games.catering
+const CFG: ConfigCatering = segundosDev ? { ...config.games.catering, gameSeconds: segundosDev } : config.games.catering
 
 type Pantalla = 'intro' | 'jugando' | 'fin'
 
