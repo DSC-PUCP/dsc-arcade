@@ -168,6 +168,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* ---------- Galería ---------- */
+.gallery, .gallery .react-photo-album { width: 100%; min-width: 0; }
+.gallery-title { font-size: clamp(36px, 6vw, 64px); }
+.gallery-lede { margin: 0; font-size: clamp(18px, 2.2vw, 22px); }
 .hub-footer { display: flex; justify-content: center; margin-top: 36px; }
 .link-btn { background: none; border: 0; font-weight: 800; font-size: 19px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--lime); text-underline-offset: 6px; opacity: 0.8; }
 .link-btn:hover { opacity: 1; text-decoration-color: var(--sun); }
@@ -183,6 +186,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 3px 12px; border: var(--border); border-radius: 999px; font-weight: 800; font-size: 15px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
   box-shadow: 2px 2px 0 var(--ink);
+}
+
+@media (max-width: 600px) {
+  .gallery { width: calc(100vw - 32px); }
+  .topbar { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 12px; }
+  .topbar > * { min-width: 0; }
+  .topbar img { height: 40px; }
+  .topbar .title { font-size: 22px; }
+  .topbar .spacer { display: none; }
+  .topbar .icon-btn { width: 42px; height: 42px; }
+  .gallery-header { gap: 10px; }
+  .gallery-mascot { display: none; }
+  .gallery .react-photo-album--photo { border-radius: 12px; }
+  .gallery-tag { left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px 8px; font-size: 12px; border-width: 2px; }
 }
 
 /* ---------- Modo atracción ---------- */

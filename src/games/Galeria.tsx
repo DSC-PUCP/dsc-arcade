@@ -31,16 +31,16 @@ export function Galeria() {
 
   return (
     <div className="col" style={{ gap: 24 }}>
-      <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'center' }}>
+      <div className="row gallery-header" style={{ alignItems: 'center' }}>
         <div className="col grow" style={{ gap: 8 }}>
-          <h1 style={{ fontSize: 64 }}>
+          <h1 className="gallery-title">
             DSC en <span className="hl" style={{ background: 'var(--sun)', padding: '0 12px', border: 'var(--border)', borderRadius: 14, display: 'inline-block', transform: 'rotate(-2deg)' }}>acción</span> 📸
           </h1>
-          <p style={{ margin: 0, fontSize: 22 }}>
+          <p className="gallery-lede">
             {nEventos} eventos y proyectos, {PHOTOS.length} recuerdos. Una comunidad que construye, aprende y comparte.
           </p>
         </div>
-        <Mascot mood="point" size={150} className="bounce" />
+        <Mascot mood="point" size={150} className="bounce gallery-mascot" />
       </div>
 
       {tipos.length > 1 && (
