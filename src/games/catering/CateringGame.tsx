@@ -11,6 +11,7 @@ import type { ConfigCatering } from './tipos'
 import { Calendario } from './components/Calendario'
 import { Escena } from './components/Escena'
 import { Resultado } from './components/Resultado'
+import { Emergencias, Interrupcion } from './components/Interrupcion'
 import './catering.css'
 
 export const CFG: ConfigCatering = config.games.catering
@@ -106,15 +107,25 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
     return () => clearTimeout(id)
   }, [fin, s, onFin])
 
-  // Teclado: 1-2-3 para elegir.
+  // Teclado: 1-2-3 para elegir; en una emergencia 1/Enter atiende y 2/Esc se queda.
+  const enInterrupcion = s.fase === 'interrupcion'
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if (enInterrupcion) {
+        if (e.key === '1' || e.key === 'Enter') { e.preventDefault(); dispatch({ type: 'atender' }) }
+        else if (e.key === '2' || e.key === 'Escape') dispatch({ type: 'quedarse' })
+        return
+      }
       const n = Number(e.key)
       if (n >= 1 && n <= 3) dispatch({ type: 'elegir', i: n - 1 })
     }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
-  }, [])
+  }, [enInterrupcion])
+
+  useEffect(() => {
+    if (enInterrupcion) sfx.error()
+  }, [enInterrupcion])
 
   // Sonidos de la decisión.
   const fbTipo = s.feedback?.tipo
@@ -128,6 +139,8 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
   const opciones = opcionesVisibles(s, CONTENIDO)
   const d = dia(s, CFG)
   const left = s.carta ? Math.max(0, s.carta.limite - s.carta.transcurrido) : 0
+  const interrupcion = s.interrupcion ? CONTENIDO.interrupciones.find((x) => x.id === s.interrupcion!.id) : undefined
+  const emergencias = s.emergencias.map((e) => ({ ...e, titulo: CONTENIDO.interrupciones.find((x) => x.id === e.id)?.titulo ?? e.id }))
 
   return (
     <div className={`cat-juego ${d > CFG.days - 3 ? 'panico' : ''}`}>
@@ -137,6 +150,7 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
         <Mascot mood={s.feedback?.bugle ?? (s.feedback?.tipo === 'abandono' || s.feedback?.tipo === 'tiempo' ? 'sad' : 'think')} size={64} />
       </div>
       <TimerBar left={s.fase === 'carta' ? left : 0} total={s.carta?.limite ?? 1} />
+      <Emergencias items={emergencias} onAtender={(id) => dispatch({ type: 'atenderEmergencia', id })} />
 
       <Escena estado={s} tarjeta={t} globo={globo(s, CONTENIDO)} />
 
@@ -149,6 +163,15 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
         ))}
       </div>
 
+      {interrupcion && s.interrupcion && (
+        <Interrupcion
+          data={interrupcion}
+          left={Math.max(0, CFG.interruptSeconds - s.interrupcion.transcurrido)}
+          total={CFG.interruptSeconds}
+          onAtender={() => dispatch({ type: 'atender' })}
+          onQuedarse={() => dispatch({ type: 'quedarse' })}
+        />
+      )}
       {s.aviso && <div className="toast"><span className="pill sun pop" style={{ fontSize: 24 }}>{s.aviso.texto}</span></div>}
     </div>
   )

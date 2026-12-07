@@ -101,3 +101,13 @@
   .cat-globo { font-size: 24px; }
   .cat-cal-dias span { width: 24px; height: 24px; font-size: 12px; }
 }
+
+/* ---------- interrupciones ---------- */
+.cat-int { position: fixed; inset: 0; z-index: 70; background: rgba(255, 107, 107, .55); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fade-in .15s both; }
+.cat-int-card { max-width: 860px; width: 100%; display: flex; flex-direction: column; gap: 16px; text-align: center; align-items: stretch; border-width: 5px; }
+.cat-int-head { align-self: center; background: var(--coral); border: var(--border); border-radius: 999px; padding: 4px 22px; font-weight: 900; font-size: 24px; }
+.cat-int-card h2 { font-size: 52px; }
+.cat-int-card p { margin: 0; font-size: 24px; }
+.cat-int-btns { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.cat-int-btns .btn { display: flex; align-items: center; gap: 12px; }
+.cat-emerg { display: flex; gap: 10px; flex-wrap: wrap; }
