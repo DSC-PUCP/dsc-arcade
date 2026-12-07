@@ -125,3 +125,11 @@ test('el paseo de Cawama: pedir el Auditorio lleva al correo y casi nunca funcio
   }
   assert.ok(si > 0 && si < 30, `Cawama dijo sí ${si}/400 veces`)
 })
+
+test('balance del modo de 2 minutos (ruleta desde 750)', () => {
+  const cfg = { ...CFG, gameSeconds: 120, prizeMinScore: 750 }
+  const buena = simular('buena', 60, cfg)
+  const azar = simular('azar', 60, cfg)
+  assert.ok(buena.ruleta >= 0.35 && buena.ruleta <= 0.85, `buena: ${buena.ruleta}`)
+  assert.ok(azar.ruleta <= 0.15, `azar: ${azar.ruleta}`)
+})

@@ -49,7 +49,10 @@
       "feedbackSeconds": 1.1,
       "interruptSeconds": 4,
       "interruptChance": 0.35,
-      "prizeMinScore": 650
+      "prizeMinScore": 650,
+      "longGameSeconds": 120,
+      "longPrizeMinScore": 750,
+      "music": true
     }
   },
   "wheel": {

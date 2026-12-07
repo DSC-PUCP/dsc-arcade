@@ -19,7 +19,8 @@ Donde la spec (v0.2) era ambigua, se eligió lo más divertido y simple. Todo se
 13. **Agrupaciones** (DSC UNI, DSC UTP, IEEE CS PUCP, IEEE CS UTEC) van con su nombre, como dice la spec, sin logos.
 14. **Pruebas:** con el runner nativo de Node (`node --test`), sin dependencias nuevas. Una prueba revisa que no aparezcan nombres reales comparando huellas sha256, para no guardar esos nombres en el repo.
 15. **Atajo de desarrollo:** en `npm run dev`, `?catering_s=20` acorta la partida para probar el final. No existe en el build de producción.
-16. **Duración:** 90 s (config `gameSeconds`). Para probar 60 s basta cambiar ese número.
+16. **Duración:** 90 s (config `gameSeconds`). En la intro se puede elegir **2 min** (`longGameSeconds`); como así es más fácil, la ruleta pide **750** pts (`longPrizeMinScore`) en vez de 650. Simulado: jugar bien llega a la ruleta ~60 % en ambos modos. La elección se recuerda en el navegador.
+17. **Música de fondo:** chiptune sintetizado con Web Audio (sin archivos), en loop, y acelera en modo pánico. Se apaga con el botón 🎵 de la intro o de la partida, y respeta el botón general de Silenciar. Por defecto encendida (`music` en `arcade.json`).
 
 ## Pendientes
 

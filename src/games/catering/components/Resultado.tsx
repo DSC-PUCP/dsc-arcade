@@ -3,20 +3,19 @@ import type { PrizeCtx } from '../../../lib/prize'
 import { Mascot } from '../../../components/Mascot'
 import { CONTENIDO } from '../../../data/catering'
 import { JUNTA } from '../../../data/catering/personajes'
-import { config } from '../../../lib/config'
 import { party } from '../../../lib/fx'
 import { sfx } from '../../../lib/sfx'
 import { emitBugle } from '../../../lib/bugle/bus'
 import { calcularReporte, type Estado, type Reporte } from '../engine'
+import type { ConfigCatering } from '../tipos'
 import { DiaEvento } from './DiaEvento'
 
-const CFG = config.games.catering
 const ICONO = { ok: '✅', meh: '⚠️', mal: '❌' } as const
 const fechaHoy = () => new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** Día del evento (4 s) y luego el reporte tipo periódico estudiantil. */
-export function Resultado({ estado, onAgain, onPrize }: { estado: Estado; onAgain: () => void; onPrize: (c: PrizeCtx) => void }) {
-  const r = useMemo(() => calcularReporte(estado, CONTENIDO, CFG), [estado])
+export function Resultado({ estado, cfg, onAgain, onPrize }: { estado: Estado; cfg: ConfigCatering; onAgain: () => void; onPrize: (c: PrizeCtx) => void }) {
+  const r = useMemo(() => calcularReporte(estado, CONTENIDO, cfg), [estado, cfg])
   const [verReporte, setVerReporte] = useState(false)
 
   useEffect(() => {
@@ -24,10 +23,10 @@ export function Resultado({ estado, onAgain, onPrize }: { estado: Estado; onAgai
   }, [r])
 
   if (!verReporte) return <DiaEvento r={r} onDone={() => setVerReporte(true)} />
-  return <Periodico r={r} onAgain={onAgain} onPrize={onPrize} />
+  return <Periodico r={r} minimo={cfg.prizeMinScore} largo={cfg.gameSeconds >= 120} onAgain={onAgain} onPrize={onPrize} />
 }
 
-function Periodico({ r, onAgain, onPrize }: { r: Reporte; onAgain: () => void; onPrize: (c: PrizeCtx) => void }) {
+function Periodico({ r, minimo, largo, onAgain, onPrize }: { r: Reporte; minimo: number; largo: boolean; onAgain: () => void; onPrize: (c: PrizeCtx) => void }) {
   useEffect(() => {
     if (r.premio) {
       sfx.win()
@@ -82,9 +81,9 @@ function Periodico({ r, onAgain, onPrize }: { r: Reporte; onAgain: () => void; o
             {r.desglose.reja ? ' · −50 reja' : ''}
           </small>
           {r.premio ? (
-            <button className="btn big sun" autoFocus onClick={() => onPrize({ game: 'catering', gameLabel: '¿Y EL CATERING?', score: `${r.puntaje} pts` })}>🎡 Girar la ruleta</button>
+            <button className="btn big sun" autoFocus onClick={() => onPrize({ game: 'catering', gameLabel: '¿Y EL CATERING?', score: `${r.puntaje} pts${largo ? ' (2 min)' : ''}` })}>🎡 Girar la ruleta</button>
           ) : (
-            <span className="muted">Necesitas {CFG.prizeMinScore} pts para la ruleta.<br />{JUNTA.vice}: “¿otra vuelta?”</span>
+            <span className="muted">Necesitas {minimo} pts para la ruleta.<br />{JUNTA.vice}: “¿otra vuelta?”</span>
           )}
           <button className="btn white" autoFocus={!r.premio} onClick={onAgain}>Organizar otra 🔁</button>
         </aside>
