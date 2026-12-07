@@ -190,6 +190,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 @media (max-width: 600px) {
   .gallery { width: calc(100vw - 32px); }
+  .topbar { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 12px; }
+  .topbar > * { min-width: 0; }
+  .topbar img { height: 40px; }
+  .topbar .title { font-size: 22px; }
+  .topbar .spacer { display: none; }
+  .topbar .icon-btn { width: 42px; height: 42px; }
   .gallery-header { gap: 10px; }
   .gallery-mascot { display: none; }
   .gallery .react-photo-album--photo { border-radius: 12px; }
