@@ -38,6 +38,18 @@
       "rounds": 8,
       "secondsPerStatement": 15,
       "prizeMinCorrect": 6
+    },
+    "catering": {
+      "enabled": true,
+      "gameSeconds": 90,
+      "days": 14,
+      "secondsPerDecision": [5, 4, 3],
+      "decisionSpeedupDays": [8, 12],
+      "firstDecisionSeconds": 7,
+      "feedbackSeconds": 1.1,
+      "interruptSeconds": 4,
+      "interruptChance": 0.35,
+      "prizeMinScore": 650
     }
   },
   "wheel": {

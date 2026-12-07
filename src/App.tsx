@@ -11,6 +11,7 @@ import { Speedrun } from './games/Speedrun'
 import { LogoGuess } from './games/LogoGuess'
 import { TruthOrHallucination } from './games/TruthOrHallucination'
 import { Galeria } from './games/Galeria'
+import { CateringGame } from './games/catering/CateringGame'
 import { Attract } from './components/Attract'
 import { PHOTOS } from './lib/gallery'
 import { BugleControls, BugleDebug, BugleStage } from './components/BugleLive'
@@ -25,6 +26,7 @@ const GAMES: { id: GameId; emoji: string; title: string; desc: string; tag: stri
   { id: 'speedrun', emoji: '⌨️', title: 'Tech Speedrun', desc: 'Escribe código absurdo lo más rápido que puedas.', tag: 'Ranking', color: 'var(--sun)' },
   { id: 'logos', emoji: '🧩', title: 'Adivina el Logo', desc: 'Logos de la era IA que se revelan poco a poco.', tag: '1 min', color: 'var(--lilac)' },
   { id: 'truth', emoji: '🤖', title: '¿Verdad o Alucinación?', desc: 'Datos técnicos convincentes… ¿o inventados por una IA?', tag: '1 min', color: '#9fd8ff' },
+  { id: 'catering', emoji: '🍕', title: '¿Y EL CATERING?', desc: 'Organiza una hackathon en 14 días… o en 90 segundos.', tag: '90 s', color: 'var(--coral)' },
 ]
 
 const TAGLINES = ['¿Puedes encontrar el bug en 15 segundos? 🐛', '¿Escribes código más rápido que un compilador? ⌨️', '¿Distingues una verdad de una alucinación de IA? 🤖', 'Juega, gana premios y únete a la comunidad 💚']
@@ -137,6 +139,7 @@ export default function App() {
         {screen === 'speedrun' && <Speedrun onPrize={toPrize} />}
         {screen === 'logos' && <LogoGuess onPrize={toPrize} />}
         {screen === 'truth' && <TruthOrHallucination onPrize={toPrize} />}
+        {screen === 'catering' && <CateringGame onPrize={toPrize} />}
         {screen === 'galeria' && <Galeria />}
         </ErrorBoundary>
       </main>

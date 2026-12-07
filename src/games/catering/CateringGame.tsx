@@ -1,0 +1,155 @@
+import { useEffect, useReducer, useState } from 'react'
+import { config } from '../../lib/config'
+import type { PrizeCtx } from '../../lib/prize'
+import { sfx } from '../../lib/sfx'
+import { Mascot } from '../../components/Mascot'
+import { TimerBar } from '../../components/TimerBar'
+import { CONTENIDO } from '../../data/catering'
+import { JUNTA } from '../../data/catering/personajes'
+import { crearEstado, dia, globo, opcionesVisibles, paso, tarjetaActual, type Accion, type Estado } from './engine'
+import type { ConfigCatering } from './tipos'
+import { Calendario } from './components/Calendario'
+import { Escena } from './components/Escena'
+import { Resultado } from './components/Resultado'
+import './catering.css'
+
+export const CFG: ConfigCatering = config.games.catering
+
+type Pantalla = 'intro' | 'jugando' | 'fin'
+
+export function CateringGame({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
+  const [pantalla, setPantalla] = useState<Pantalla>('intro')
+  const [partida, setPartida] = useState(0)
+  const [final, setFinal] = useState<Estado | null>(null)
+
+  const empezar = () => {
+    sfx.click()
+    setFinal(null)
+    setPartida((n) => n + 1)
+    setPantalla('jugando')
+  }
+
+  if (pantalla === 'intro') return <Intro onStart={empezar} />
+  if (pantalla === 'fin' && final) return <Resultado estado={final} onAgain={empezar} onPrize={onPrize} />
+  return <Partida key={partida} onFin={(s) => { setFinal(s); setPantalla('fin') }} />
+}
+
+// ---------- intro: chat de la junta ----------
+
+const CHAT: { de: string; texto: string }[] = [
+  { de: JUNTA.presi, texto: 'ya confirmamos la hackathon' },
+  { de: JUNTA.vice, texto: 'para cuándo' },
+  { de: JUNTA.presi, texto: 'en 2 semanas' },
+  { de: JUNTA.vice, texto: '…' },
+  { de: 'Bugle', texto: '🐧 ok nadie entre en pánico' },
+]
+
+function Intro({ onStart }: { onStart: () => void }) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (n >= CHAT.length) return
+    const id = window.setTimeout(() => { setN((x) => x + 1); sfx.tick() }, n === 0 ? 250 : 900)
+    return () => clearTimeout(id)
+  }, [n])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStart() } }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onStart])
+  return (
+    <div className="cat-intro">
+      <div className="cat-phone card pop">
+        <div className="cat-phone-head">💚 DSC Junta <span className="muted">· 3 en línea</span></div>
+        <div className="cat-chat">
+          {CHAT.slice(0, n).map((m, i) => (
+            <div key={i} className={`cat-msg pop ${m.de === JUNTA.presi ? 'yo' : ''}`}>
+              <b>{m.de}</b>
+              <span>{m.texto}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="center" style={{ gap: 14 }}>
+        <h2 style={{ fontSize: 60 }}>¿Y EL CATERING? 🍕</h2>
+        <p style={{ margin: 0, maxWidth: 520 }}>Eres el organizador de DSC. Faltan <b>14 días</b> para la hackathon y tienes <b>{CFG.gameSeconds} segundos</b>. Consigue espacio, catering, sponsors, premio, difusión, jurados y permisos.</p>
+        <p style={{ margin: 0 }} className="muted">Elige con clic o con las teclas <b>1 2 3</b>. Si no decides, igual pasa el tiempo.</p>
+        <p style={{ margin: 0 }}>🎡 Ruleta con <b>{CFG.prizeMinScore}</b> puntos.</p>
+        <button className="btn big sun" onClick={onStart} autoFocus>¡A ORGANIZAR! 📋</button>
+      </div>
+    </div>
+  )
+}
+
+// ---------- partida ----------
+
+const reducer = (s: Estado, a: Accion) => paso(s, a, CONTENIDO, CFG)
+
+function Partida({ onFin }: { onFin: (s: Estado) => void }) {
+  const [s, dispatch] = useReducer(reducer, undefined, () => crearEstado(CONTENIDO, CFG, Date.now()))
+  const fin = s.fase === 'fin'
+
+  // Reloj: un tick cada 100 ms con el tiempo real transcurrido.
+  useEffect(() => {
+    if (fin) return
+    const reloj = { last: performance.now() }
+    const id = setInterval(() => {
+      const now = performance.now()
+      dispatch({ type: 'tick', dt: Math.min(0.25, (now - reloj.last) / 1000) })
+      reloj.last = now
+    }, 100)
+    return () => clearInterval(id)
+  }, [fin])
+
+  useEffect(() => {
+    if (!fin) return
+    const id = window.setTimeout(() => onFin(s), 300)
+    return () => clearTimeout(id)
+  }, [fin, s, onFin])
+
+  // Teclado: 1-2-3 para elegir.
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const n = Number(e.key)
+      if (n >= 1 && n <= 3) dispatch({ type: 'elegir', i: n - 1 })
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
+
+  // Sonidos de la decisión.
+  const fbTipo = s.feedback?.tipo
+  useEffect(() => {
+    if (!fbTipo) return
+    if (fbTipo === 'tiempo' || fbTipo === 'abandono') sfx.error()
+    else sfx.ok()
+  }, [fbTipo, s.elecciones.length, s.bitacora.length])
+
+  const t = tarjetaActual(s, CONTENIDO)
+  const opciones = opcionesVisibles(s, CONTENIDO)
+  const d = dia(s, CFG)
+  const left = s.carta ? Math.max(0, s.carta.limite - s.carta.transcurrido) : 0
+
+  return (
+    <div className={`cat-juego ${d > CFG.days - 3 ? 'panico' : ''}`}>
+      <div className="cat-top">
+        <Calendario dia={d} dias={CFG.days} />
+        <span className="pill lilac">✨ Aura {s.stats.aura}</span>
+        <Mascot mood={s.feedback?.bugle ?? (s.feedback?.tipo === 'abandono' || s.feedback?.tipo === 'tiempo' ? 'sad' : 'think')} size={64} />
+      </div>
+      <TimerBar left={s.fase === 'carta' ? left : 0} total={s.carta?.limite ?? 1} />
+
+      <Escena estado={s} tarjeta={t} globo={globo(s, CONTENIDO)} />
+
+      <div className="cat-opciones">
+        {s.fase === 'carta' && opciones.map((o, i) => (
+          <button key={`${s.carta?.id}-${i}`} className={`btn cat-op pop ${o.dorada ? 'dorada' : ''}`} style={{ animationDelay: `${i * 60}ms` }} onClick={() => dispatch({ type: 'elegir', i })}>
+            <span className="cat-num">{i + 1}</span>
+            <span>{o.texto}</span>
+          </button>
+        ))}
+      </div>
+
+      {s.aviso && <div className="toast"><span className="pill sun pop" style={{ fontSize: 24 }}>{s.aviso.texto}</span></div>}
+    </div>
+  )
+}
