@@ -9,6 +9,42 @@
 .cat-msg b { font-size: 14px; color: var(--indigo); }
 .cat-msg.yo { align-self: flex-end; background: #d9fdd3; border-radius: 16px 16px 4px 16px; }
 
+/* ---------- ¿cómo se juega? ---------- */
+.cat-tuto { max-width: 1180px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.cat-tuto-head { display: flex; align-items: center; gap: 18px; }
+.cat-tuto-head h2 { font-size: 46px; }
+.cat-tuto-globo { font-size: 26px; padding: 10px 20px; align-self: flex-start; margin-left: 14px; }
+.cat-tuto-globo::before { top: 50%; margin-top: -13px; }
+.cat-tuto-cuerpo { display: flex; flex-direction: column; gap: 14px; }
+.cat-tuto-intro { margin: 0; font-size: 24px; font-weight: 800; }
+
+.cat-tuto-pilares { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.cat-tuto-pilar { display: flex; flex-direction: column; gap: 2px; background: white; border: var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 16px; font-size: 20px; line-height: 1.25; }
+.cat-tuto-pilar .ico { font-size: 40px; line-height: 1.1; }
+.cat-tuto-pilar b { font-family: var(--f-display); font-size: 26px; }
+.cat-tuto-pilar.nota { background: var(--sun); justify-content: center; rotate: 2deg; }
+.cat-tuto-pilar.nota b { font-size: 24px; line-height: 1.15; }
+
+.cat-tuto-reglas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.cat-tuto-regla { display: flex; align-items: center; gap: 14px; background: white; border: var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 18px; font-size: 23px; font-weight: 700; line-height: 1.25; }
+.cat-tuto-regla .ico { font-size: 34px; flex-shrink: 0; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; border: var(--border); border-radius: 50%; background: var(--sun); }
+
+.cat-tuto-grupos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.cat-tuto-grupo { background: white; border: var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.cat-tuto-grupo h3 { font-size: 28px; }
+.cat-tuto-grupo p { margin: 0; font-size: 20px; }
+.cat-tuto-grupo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cat-tuto-grupo li { display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 1.15; }
+.cat-tuto-grupo li .ico { width: 44px; height: 44px; flex-shrink: 0; border: var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.cat-tuto-grupo li small { font-size: 16px; opacity: .75; }
+.cat-tuto-final { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 22px; font-size: 22px; font-weight: 700; }
+.cat-tuto-final .pill { font-size: 22px; }
+
+.cat-tuto-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.cat-tuto-dots { display: flex; gap: 8px; }
+.cat-tuto-dots span { width: 16px; height: 16px; border: var(--border); border-radius: 50%; background: white; }
+.cat-tuto-dots span.on { background: var(--lime); transform: scale(1.25); }
+
 /* ---------- partida ---------- */
 .cat-juego { display: flex; flex-direction: column; gap: 14px; max-width: 1240px; width: 100%; margin: 0 auto; position: relative; }
 .cat-top { display: flex; align-items: center; gap: 14px; }
@@ -97,6 +133,9 @@
 
 @media (max-width: 900px) {
   .cat-intro { grid-template-columns: 1fr; }
+  .cat-tuto-pilares { grid-template-columns: repeat(2, 1fr); }
+  .cat-tuto-reglas, .cat-tuto-grupos { grid-template-columns: 1fr; }
+  .cat-tuto-head h2 { font-size: 32px; }
   .cat-opciones { grid-template-columns: 1fr; }
   .cat-globo { font-size: 24px; }
   .cat-cal-dias span { width: 24px; height: 24px; font-size: 12px; }

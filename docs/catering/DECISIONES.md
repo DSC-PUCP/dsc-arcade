@@ -6,7 +6,7 @@ Donde la spec (v0.2) era ambigua, se eligió lo más divertido y simple. Todo se
 
 1. **Nombre:** se queda “¿Y EL CATERING?”.
 2. **Protagonista:** el jugador es “el organizador de DSC” en primera persona. La junta aparece en el chat como **Presi** y **Vice** (no nombres reales); se cambia en `JUNTA` de `src/data/catering/personajes.ts`.
-3. **Balance:** los pilares arrancan entre **15 y 25** (la spec decía 10–20). Con 10–20, jugar bien solo llegaba a la ruleta el 27 % de las veces. Ahora (simulación de 300 partidas por bot): jugar bien da 664 pts de promedio y ruleta el 60 %; al azar, 433 pts y ruleta casi nunca; sin tocar nada, ~217. Se revisa con `npm run simular:catering`.
+3. **Balance:** los pilares arrancan entre **15 y 25** (la spec decía 10–20). Con 10–20, jugar bien solo llegaba a la ruleta el 27 % de las veces. Con la partida de 2 minutos (~33 decisiones en vez de ~24) los puntajes suben, así que la ruleta pide **720** (antes 650). Simulación de 120 partidas por bot: jugar siempre la “buena” da 761 pts de promedio y ruleta el 84 %; al azar, 505 pts y ruleta el 3 %; sin tocar nada, ~220. Un humano no sabe cuál es la buena, así que queda entre ambos. Se revisa con `npm run simular:catering` (usa `CFG_SIM`, que una prueba obliga a mantener igual a `arcade.json`).
 4. **Puntaje:** fórmula de la spec §5.2. Además, el premio sube un 25 % de lo conseguido en sponsors, y los asistentes son asistencia × 2,2.
 5. **Final secreto “caos”:** si eliges solo opciones absurdas (6 o más), el titular es “LA MEJOR HACKATHON DE LA HISTORIA (POR ACCIDENTE)” y sumas +200.
 6. **Responder rápido** (menos de 1,5 s) da +2 de Aura.
@@ -19,7 +19,8 @@ Donde la spec (v0.2) era ambigua, se eligió lo más divertido y simple. Todo se
 13. **Agrupaciones** (DSC UNI, DSC UTP, IEEE CS PUCP, IEEE CS UTEC) van con su nombre, como dice la spec, sin logos.
 14. **Pruebas:** con el runner nativo de Node (`node --test`), sin dependencias nuevas. Una prueba revisa que no aparezcan nombres reales comparando huellas sha256, para no guardar esos nombres en el repo.
 15. **Atajo de desarrollo:** en `npm run dev`, `?catering_s=20` acorta la partida para probar el final. No existe en el build de producción.
-16. **Duración:** 90 s (config `gameSeconds`). Para probar 60 s basta cambiar ese número.
+16. **Duración:** 2 minutos = 14 días (config `gameSeconds: 120`, ~8,6 s por día). Los segundos por decisión no cambiaron (5 → 4 → 3). Si cambias `gameSeconds`, actualiza `CFG_SIM` en `simulador.ts` y revisa `prizeMinScore` con el simulador. El rango “Evento bacán” sube a 720 para coincidir con la ruleta.
+17. **¿Cómo se juega?:** como casi nadie en el stand ha organizado un evento, después del chat de la junta hay 3 pasos opcionales que narra Bugle (`components/Intro.tsx`, textos en `src/data/catering/tutorial.ts`): 1) qué es una hackathon y los 7 pilares explicados en cristiano; 2) las reglas (1-2-3 antes de la barra, si no decides igual pasa el día, emergencias, notificaciones, Aura, modo pánico); 3) con quién te cruzas (universidad, sponsors, agrupaciones) y qué pasa al final. Enter/→ avanza, ← vuelve, Esc o “Saltar” va directo al juego. “Organizar otra” no repite el tutorial.
 
 ## Pendientes
 
@@ -28,5 +29,6 @@ Donde la spec (v0.2) era ambigua, se eligió lo más divertido y simple. Todo se
 - Confirmar si se pueden usar los nombres de las agrupaciones (y sus logos).
 - Confirmar cómo quieren que aparezca la junta (Presi/Vice o nombres).
 - Prueba con 3 personas del equipo (métrica de la spec: reírse 3 veces) y ajustar chistes.
-- El rango “Leyenda del DSC” (≥ 850) casi no sale (máximo simulado: 810). Decidir si se baja el umbral o se deja como reto.
+- El rango “Leyenda del DSC” (≥ 850) ahora sale a veces con 2 minutos (máximo simulado: 874). Queda como reto.
+- Probar con gente que no organiza eventos si el tutorial se entiende sin que nadie del stand explique, y si 720 pts es alcanzable para un humano (si casi nadie llega, bajar a ~680).
 - Revisar que ningún sponsor inventado se parezca a una empresa real.

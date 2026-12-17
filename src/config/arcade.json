@@ -41,7 +41,7 @@
     },
     "catering": {
       "enabled": true,
-      "gameSeconds": 90,
+      "gameSeconds": 120,
       "days": 14,
       "secondsPerDecision": [5, 4, 3],
       "decisionSpeedupDays": [8, 12],
@@ -49,7 +49,37 @@
       "feedbackSeconds": 1.1,
       "interruptSeconds": 4,
       "interruptChance": 0.35,
-      "prizeMinScore": 650
+      "prizeMinScore": 720
+    },
+    "precio": {
+      "enabled": true,
+      "rounds": 5,
+      "secondsPerBid": 20,
+      "maxPlayers": 10,
+      "maxBid": 99999,
+      "exactPct": 2,
+      "winnerBonus": 25,
+      "exactBonus": 50,
+      "prizeMinAvgSolo": 90,
+      "trapChance": 0.6,
+      "autoNextSeconds": 15
+    },
+    "batalla": {
+      "enabled": true,
+      "minPerTeam": 1,
+      "maxPerTeam": 4,
+      "placeSeconds": 20,
+      "questionSeconds": 12,
+      "revealSeconds": 3,
+      "bombSeconds": 10,
+      "maxRounds": 7,
+      "gameSeconds": 240,
+      "bombsPerRound": 6,
+      "fleet": 4,
+      "boardSize": 6,
+      "shipLength": 2,
+      "crossBomb": true,
+      "crossCost": 1
     }
   },
   "wheel": {

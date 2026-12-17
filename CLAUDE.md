@@ -18,6 +18,7 @@ Lee también `ALCANCE.md` (qué es y qué no) e `IDENTIDAD.md` (estética "Stick
 - `src/data/*` — contenido editable. `src/data/catering/` tiene tarjetas, personajes, locaciones, interrupciones, notificaciones y frases del reporte.
 - `src/config/arcade.json` — juegos activos, umbrales y tiempos. `src/lib/config.ts` tipa `GameId`.
 - `src/lib/sfx.ts` (sonidos sintetizados), `src/lib/fx.ts` (confetti, `shuffle`), `src/lib/bugle/*` (Bugle en vivo; los juegos emiten eventos con `emitBugle`).
+- `src/games/precio/` y `src/games/batalla/` — juegos grupales con celulares (QR → `/play/<juego>/<código>`, `src/PhoneApp.tsx`), sala en tiempo real en `src/lib/realtime.ts` (Supabase Realtime o BroadcastChannel con `?rt=local`). Ver `docs/JUEGOS_GRUPALES.md`.
 - `public/catering/personajes/<id>-neutral.png`, `<id>-reaccion.png` y `public/catering/locaciones/<id>.png` — arte opcional; si falta, se dibuja un placeholder.
 
 ## Reglas para agregar un juego

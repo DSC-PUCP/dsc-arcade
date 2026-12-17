@@ -1,15 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { CONTENIDO } from './index.ts'
 import { LOCACIONES } from './locaciones.ts'
 import { crearEstado, opcionesVisibles, paso, type Estado } from '../../games/catering/engine.ts'
 import type { ConfigCatering, Resultado } from '../../games/catering/tipos.ts'
-import { simular } from '../../games/catering/simulador.ts'
+import { CFG_SIM, simular } from '../../games/catering/simulador.ts'
+import { ELENCO, TEXTOS_TUTORIAL } from './tutorial.ts'
 
 const CFG: ConfigCatering = {
-  gameSeconds: 90, days: 14, secondsPerDecision: [5, 4, 3], decisionSpeedupDays: [8, 12],
-  firstDecisionSeconds: 7, feedbackSeconds: 1.1, interruptSeconds: 4, interruptChance: 0.35, prizeMinScore: 650,
+  gameSeconds: 120, days: 14, secondsPerDecision: [5, 4, 3], decisionSpeedupDays: [8, 12],
+  firstDecisionSeconds: 7, feedbackSeconds: 1.1, interruptSeconds: 4, interruptChance: 0.35, prizeMinScore: 720,
 }
 const ids = new Set(CONTENIDO.tarjetas.map((t) => t.id))
 const palabras = (s: string) => s.trim().split(/\s+/).length
@@ -51,9 +53,20 @@ test('textos cortos (spec §9): globo ≤ 15, opción ≤ 8, resultado ≤ 12 pa
 const PROHIBIDOS = new Set(['bdc1e182d3b5e3b3', '1ac750d055e9f0b0', 'c83257dfc57c67a6', '907b247fec85d7ed', '640f579e9e693538', 'ab8b4d793286dad8', '810c4dc129e30e97', 'e393eae1badce3ad', '495ea74a8ec7e2b6', 'e801c6de9763e76e', '5659b1870fa06bf7', '3c6efb268bde2923', '7507462c842221b8', 'fe2fccce197e23f2'])
 
 test('sin nombres reales (spec §7.0)', () => {
-  const todo = JSON.stringify(CONTENIDO, (_k, v) => (typeof v === 'function' ? String(v) : v)).toLowerCase()
+  const todo = JSON.stringify({ CONTENIDO, TEXTOS_TUTORIAL }, (_k, v) => (typeof v === 'function' ? String(v) : v)).toLowerCase()
   const hallados = [...new Set(todo.match(/[a-záéíóúñ]+/g) ?? [])].filter((w) => PROHIBIDOS.has(createHash('sha256').update(w).digest('hex').slice(0, 16)))
   assert.deepEqual(hallados, [])
+})
+
+test('tutorial: frases cortas y personajes que existen', () => {
+  const largas = TEXTOS_TUTORIAL.filter((t) => palabras(t) > 15)
+  assert.deepEqual(largas, [])
+  for (const g of ELENCO.grupos) for (const id of g.ids) assert.ok(CONTENIDO.personajes[id], `tutorial: personaje ${id} no existe`)
+})
+
+test('el simulador usa la misma config que arcade.json', () => {
+  const { enabled: _enabled, ...cfg } = JSON.parse(readFileSync(new URL('../../config/arcade.json', import.meta.url), 'utf8')).games.catering
+  assert.deepEqual(cfg, CFG_SIM)
 })
 
 test('cadena de la transcripción: DOES cancela → ruteo → Rodado reserva', () => {

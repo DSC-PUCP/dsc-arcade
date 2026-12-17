@@ -12,6 +12,8 @@ import { LogoGuess } from './games/LogoGuess'
 import { TruthOrHallucination } from './games/TruthOrHallucination'
 import { Galeria } from './games/Galeria'
 import { CateringGame } from './games/catering/CateringGame'
+import { PrecioJusto } from './games/precio/PrecioJusto'
+import { Batalla } from './games/batalla/Batalla'
 import { Attract } from './components/Attract'
 import { PHOTOS } from './lib/gallery'
 import { BugleControls, BugleDebug, BugleStage } from './components/BugleLive'
@@ -26,7 +28,9 @@ const GAMES: { id: GameId; emoji: string; title: string; desc: string; tag: stri
   { id: 'speedrun', emoji: '⌨️', title: 'Tech Speedrun', desc: 'Escribe código absurdo lo más rápido que puedas.', tag: 'Ranking', color: 'var(--sun)' },
   { id: 'logos', emoji: '🧩', title: 'Adivina el Logo', desc: 'Logos de la era IA que se revelan poco a poco.', tag: '1 min', color: 'var(--lilac)' },
   { id: 'truth', emoji: '🤖', title: '¿Verdad o Alucinación?', desc: 'Datos técnicos convincentes… ¿o inventados por una IA?', tag: '1 min', color: '#9fd8ff' },
-  { id: 'catering', emoji: '🍕', title: '¿Y EL CATERING?', desc: 'Organiza una hackathon en 14 días… o en 90 segundos.', tag: '90 s', color: 'var(--coral)' },
+  { id: 'catering', emoji: '🍕', title: '¿Y EL CATERING?', desc: 'Organiza una hackathon en 14 días… o en 2 minutos.', tag: '2 min', color: 'var(--coral)' },
+  { id: 'precio', emoji: '🏷️', title: 'Precio Justo Tech', desc: 'Adivina cuánto cuesta… sin pasarte. Cada uno desde su celular.', tag: 'Grupal · QR', color: '#ffb86b' },
+  { id: 'batalla', emoji: '💣', title: 'Batalla de Equipos', desc: 'Equipo vs equipo: acierta preguntas tech y bombardea al rival.', tag: '4 vs 4 · QR', color: '#9fd8ff' },
 ]
 
 const TAGLINES = ['¿Puedes encontrar el bug en 15 segundos? 🐛', '¿Escribes código más rápido que un compilador? ⌨️', '¿Distingues una verdad de una alucinación de IA? 🤖', 'Juega, gana premios y únete a la comunidad 💚']
@@ -140,6 +144,8 @@ export default function App() {
         {screen === 'logos' && <LogoGuess onPrize={toPrize} />}
         {screen === 'truth' && <TruthOrHallucination onPrize={toPrize} />}
         {screen === 'catering' && <CateringGame onPrize={toPrize} />}
+        {screen === 'precio' && <PrecioJusto onPrize={toPrize} />}
+        {screen === 'batalla' && <Batalla onPrize={toPrize} />}
         {screen === 'galeria' && <Galeria />}
         </ErrorBoundary>
       </main>

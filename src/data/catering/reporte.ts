@@ -49,7 +49,7 @@ export const REPORTE: FrasesReporte = {
   },
   rangos: [
     { min: 850, emoji: '🏆', nombre: 'Leyenda del DSC', frase: 'Hasta la IEEE CS de UTEC quiere ser aliada.', bugle: 'party' },
-    { min: 650, emoji: '💚', nombre: 'Evento bacán', frase: 'Se habló de esto en tres grupos de WhatsApp.', bugle: 'party' },
+    { min: 720, emoji: '💚', nombre: 'Evento bacán', frase: 'Se habló de esto en tres grupos de WhatsApp.', bugle: 'party' },
     { min: 450, emoji: '😅', nombre: 'Sobrevivió', frase: 'Hubo evento. Eso cuenta. Creo.', bugle: 'happy' },
     { min: 250, emoji: '🫠', nombre: 'Evento en el pasillo', frase: 'Fueron 6 personas, 4 eran de la junta.', bugle: 'sad' },
     { min: 0, emoji: '💀', nombre: '¿Y EL CATERING?', frase: 'La hackathon fue un grupo de Telegram con 3 mensajes.', bugle: 'sad' },

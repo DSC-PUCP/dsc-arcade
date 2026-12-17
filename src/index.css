@@ -231,3 +231,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bugle-debug-log > div { padding: 3px 8px; border-bottom: 1px solid #0001; }
 .bugle-debug-log pre, .bugle-debug-ctx { margin: 4px 0; white-space: pre-wrap; word-break: break-word; font-size: 11px; }
 .bugle-debug-ctx { max-height: 200px; overflow: auto; background: var(--mint); border-radius: 10px; padding: 8px; }
+
+/* ---------- Vista de celular (/play/…) ---------- */
+.phone-app { min-height: 100%; padding: 16px; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }

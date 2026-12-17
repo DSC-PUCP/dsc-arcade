@@ -3,9 +3,10 @@ import { calcularReporte, crearEstado, opcionesVisibles, paso, type Estado } fro
 import { CONTENIDO } from '../../data/catering/index.ts'
 import type { ConfigCatering } from './tipos.ts'
 
+// Igual que games.catering en src/config/arcade.json: si cambias uno, cambia el otro.
 export const CFG_SIM: ConfigCatering = {
-  gameSeconds: 90, days: 14, secondsPerDecision: [5, 4, 3], decisionSpeedupDays: [8, 12],
-  firstDecisionSeconds: 7, feedbackSeconds: 1.1, interruptSeconds: 4, interruptChance: 0.35, prizeMinScore: 650,
+  gameSeconds: 120, days: 14, secondsPerDecision: [5, 4, 3], decisionSpeedupDays: [8, 12],
+  firstDecisionSeconds: 7, feedbackSeconds: 1.1, interruptSeconds: 4, interruptChance: 0.35, prizeMinScore: 720,
 }
 
 export type Bot = 'buena' | 'azar' | 'absurda' | 'quieto'

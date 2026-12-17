@@ -63,6 +63,7 @@ export function useBugle() {
 const GAME_LABEL: Record<string, string> = {
   hub: 'menú principal', ruleta: 'Ruleta de premios', galeria: 'Galería de fotos', debug: 'Debug Challenge',
   speedrun: 'Tech Speedrun', logos: 'Adivina el Logo', truth: '¿Verdad o Alucinación?', catering: '¿Y EL CATERING?',
+  precio: 'Precio Justo Tech', batalla: 'Batalla de Equipos',
 }
 let game = 'hub'
 /** Bolsa de hechos: todo lo que pasó en los juegos en los últimos minutos. */

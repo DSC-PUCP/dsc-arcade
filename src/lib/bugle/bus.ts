@@ -14,9 +14,13 @@ export type BugleEvent =
   | { type: 'respuesta'; juego: string; acierto: boolean; detalle: string }
   | { type: 'quiz'; juego: string; correctas: number; total: number }
   | { type: 'catering'; puntaje: number; rango: string; titular: string; momento: string; premio: boolean }
+  | { type: 'precio_ronda'; producto: string; precio: number; ganador?: string; detalle: string }
+  | { type: 'precio_final'; ganador: string; jugadores: number; puntos: number }
+  | { type: 'batalla_ronda'; detalle: string }
+  | { type: 'batalla_final'; ganador: string; marcador: string; detalle: string }
 
 /** Eventos que justifican hablar ya (si pasó el tiempo mínimo entre frases). */
-export const BIG_EVENTS: BugleEvent['type'][] = ['ruleta', 'record', 'speedrun', 'ganador_debug', 'eliminado', 'quiz', 'debug_inicio', 'catering']
+export const BIG_EVENTS: BugleEvent['type'][] = ['ruleta', 'record', 'speedrun', 'ganador_debug', 'eliminado', 'quiz', 'debug_inicio', 'catering', 'precio_final', 'batalla_final']
 
 type Listener = (e: BugleEvent) => void
 const listeners = new Set<Listener>()
@@ -52,5 +56,9 @@ export function describeEvent(e: BugleEvent): string {
     case 'respuesta': return `${e.juego}: ${e.acierto ? 'acertó' : 'falló'} (${e.detalle})`
     case 'quiz': return `${e.juego}: terminó la partida con ${e.correctas} de ${e.total} correctas`
     case 'catering': return `¿Y EL CATERING?: organizó su hackathon y sacó ${e.puntaje} puntos (${e.rango}). Titular: "${e.titular}". Momento de la semana: ${e.momento}${e.premio ? ' Ganó la ruleta.' : ''}`
+    case 'precio_ronda': return `Precio Justo: ${e.producto} costaba S/ ${e.precio}. ${e.ganador ? `Ganó la ronda ${e.ganador}` : 'Todos se pasaron'} (${e.detalle})`
+    case 'precio_final': return `Precio Justo: ${e.ganador} ganó la partida entre ${e.jugadores} jugadores con ${e.puntos} puntos`
+    case 'batalla_ronda': return `Batalla de Equipos: ${e.detalle}`
+    case 'batalla_final': return `Batalla de Equipos: ganó ${e.ganador} (${e.marcador}). ${e.detalle}`
   }
 }
