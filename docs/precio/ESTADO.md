@@ -59,7 +59,16 @@ Juego grupal: la laptop muestra un producto tech y cada jugador apuesta su preci
   - "Otra partida", que conserva a los 5 jugadores.
 
   No hubo errores de consola.
-- Script y capturas: `C:\Users\sebas\AppData\Local\Temp\claude\s\800286129686\scratchpad\precio\` (`e2e.mjs` y `shots/`). Ojo: esa carpeta es temporal.
+- E2E en el repo: `scripts/e2e/precio-e2e.mjs`. Además de lo anterior prueba cambiar la apuesta, la pausa con la tecla P, fichas apiñadas y una segunda partida con 10 jugadores (sala llena). Revisa scroll y texto < 20 px en la laptop (salen como AVISOS) y termina con código 1 si hay errores de consola, `pageerror` o un chequeo falla.
+
+### Cómo correr el E2E
+
+```bash
+npx vite --port 5174 --strictPort                 # en otra terminal
+PW_DIR=<carpeta con node_modules/playwright-core> SHOTS_DIR=<carpeta de capturas> node scripts/e2e/precio-e2e.mjs http://localhost:5174
+```
+
+`PW_DIR` es opcional (si no, usa `require('playwright-core')`); `SHOTS_DIR` por defecto es `<tmp>/precio-shots`; `PW_CHANNEL` por defecto `msedge`.
 
 ## Cómo probar a mano
 
@@ -73,4 +82,5 @@ Juego grupal: la laptop muestra un producto tech y cada jugador apuesta su preci
 - También hay que revisar los productos convertidos de dólares con ~S/ 3.6 por dólar (ChatGPT Plus, Copilot, Raspberry Pi 5, ruedas Mac Pro) y los que tienen fechas viejas (iPhone 17 Pro Max de 2025-10, paño Apple de 2024-06).
 - No hay imágenes de productos: si se agrega `public/precio/<id>.webp`, se usa automáticamente; si no, se muestra el emoji del producto.
 - Falta probar con Supabase real y con celulares físicos: latencia, reconexión real y audio en iOS.
-- Ideas de pulido que no se hicieron: animar mejor el reordenamiento al estirarse la escala, un modo "sin avance automático" desde la UI y un tutorial breve en el lobby.
+- Hecho el 2026-12-17: tutorial de 3 líneas en el lobby (`src/data/precio/textos.ts`), pausa del avance automático (botón ⏸ o tecla P), textos de la laptop ≥ 20 px, alturas del podio corregidas (el 1.º es el más alto), fichas que ya no se cortan en los bordes, recta sin marcas de centavos y modo compacto con más de 6 jugadores.
+- Pendiente de pulido: animar mejor el reordenamiento al estirarse la escala.

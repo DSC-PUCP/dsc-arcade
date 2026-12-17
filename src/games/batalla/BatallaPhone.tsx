@@ -11,7 +11,8 @@ import { son, vibrar } from './sonidos'
 import './batalla.css'
 
 const LAST_NAME = 'dsc-arcade:batalla:nombre'
-const roomKey = (code: string) => `dsc-arcade:batalla:sala:${code}`
+/** Nombre con el que este celular (clientId) entró a la sala: así cada pestaña es un jugador distinto. */
+const roomKey = (code: string, me: string) => `dsc-arcade:batalla:sala:${code}:${me}`
 
 /** Control de celular de la Batalla: el host manda el estado; aquí solo se muestran y envían intenciones. */
 export function BatallaPhone({ code }: { code: string }) {
@@ -20,12 +21,12 @@ export function BatallaPhone({ code }: { code: string }) {
   const [recvAt, setRecvAt] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   // Nombre con el que entró a ESTA sala (sobrevive a recargar la pestaña).
-  const [joined, setJoined] = useState(() => localStorage.getItem(roomKey(code)) ?? '')
+  const [joined, setJoined] = useState(() => localStorage.getItem(roomKey(code, me)) ?? '')
   const [draft, setDraft] = useState(() => localStorage.getItem(LAST_NAME) ?? '')
   const [reject, setReject] = useState('')
   const roomRef = useRef<Room | null>(null)
+  // El latido manda el nombre para volver a entrar solo tras una recarga; se actualiza en los handlers.
   const joinedRef = useRef(joined)
-  joinedRef.current = joined
 
   useEffect(() => {
     const room = openRoom('batalla', code)
@@ -39,8 +40,11 @@ export function BatallaPhone({ code }: { code: string }) {
       }),
       room.on<{ to: string; reason: string }>('reject', (d) => {
         if (d?.to !== me) return
-        setReject(d.reason === 'full' ? 'Los equipos están llenos 😅 Espera la próxima partida.' : 'Ese nombre no vale, prueba otro.')
-        localStorage.removeItem(roomKey(code))
+        setReject(d.reason === 'full' ? 'Los equipos están llenos 😅 Espera la próxima partida.'
+          : d.reason === 'kicked' ? 'El facilitador te sacó de la sala 🚪 Si fue un error, vuelve a entrar.'
+          : 'Ese nombre no vale, prueba otro.')
+        localStorage.removeItem(roomKey(code, me))
+        joinedRef.current = ''
         setJoined('')
       }),
     ]
@@ -65,7 +69,8 @@ export function BatallaPhone({ code }: { code: string }) {
     if (!name) return
     sfx.click()
     localStorage.setItem(LAST_NAME, name)
-    localStorage.setItem(roomKey(code), name)
+    localStorage.setItem(roomKey(code, me), name)
+    joinedRef.current = name
     setJoined(name)
     setReject('')
     send('join', { name })
@@ -189,7 +194,7 @@ function Colocar({ snap, me, t, ships, myShip, send }: { snap: Snap; me: string;
         <p className="muted">{myShip ? 'Puedes moverlo o girarlo hasta que acabe el tiempo.' : 'Ocupa 2 celdas. Tus compas ya ven el suyo.'}</p>
       </div>
       <Tablero key={bad} className={bad ? 'shake' : ''} size={snap.sz} team={t} shots={snap.st[t]} ships={ships} me={me} onCell={tap} label="initials" />
-      <button className="btn big white" onClick={rotate}>↻ Girar: {dir === 'h' ? 'horizontal ↔' : 'vertical ↕'}</button>
+      <button className="btn white bt-rotate" onClick={rotate}>↻ Girar <span className="bt-rotate-now">ahora {dir === 'h' ? '↔' : '↕'}</span></button>
     </div>
   )
 }
@@ -347,11 +352,12 @@ function FinalPhone({ snap, me, t }: { snap: Snap; me: string; t: TeamId }) {
       <div className={`card center bt-phone-card pop ${won ? 'win' : ''}`}>
         <Mascot mood={won ? 'party' : draw ? 'think' : 'sad'} size={120} className="bounce" />
         <h2 className="bt-phone-end">{won ? '🏆 ¡GANARON!' : draw ? '🤝 ¡Empate!' : '😢 Perdieron…'}</h2>
+        {!won && !draw && res.winner !== 'draw' && <p className="bt-phone-winner">Ganó {EQUIPOS[res.winner].emoji} {EQUIPOS[res.winner].nombre}</p>}
         <p style={{ margin: 0 }}>{FINAL[res.reason]}</p>
-        <div className="row" style={{ justifyContent: 'center' }}>
-          <span className="pill sun">💥 {mine.h} impactos</span>
-          <span className="pill lime">🧠 {mine.k} aciertos</span>
-          {mine.s > 0 && <span className="pill coral">💀 {mine.s} tumbados</span>}
+        <div className="row bt-phone-stats">
+          <span className="pill sun">💥 {mine.h} {mine.h === 1 ? 'impacto' : 'impactos'}</span>
+          <span className="pill lime">🧠 {mine.k} {mine.k === 1 ? 'acierto' : 'aciertos'}</span>
+          {mine.s > 0 && <span className="pill coral">💀 {mine.s} {mine.s === 1 ? 'tumbado' : 'tumbados'}</span>}
         </div>
         {res.mvp === me && <p className="pill sun bt-mvp-phone">⭐ ¡Eres el MVP!</p>}
         <p className="muted" style={{ margin: 0 }}>{won ? 'Miren la laptop: ¡toca girar la ruleta! 🎡' : 'Pide la revancha 😤'}</p>

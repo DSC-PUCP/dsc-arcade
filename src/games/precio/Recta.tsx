@@ -3,8 +3,10 @@ import { AVATARES, soles, type FilaResultado, type Jugador } from './engine'
 import { carriles, escala, etiquetaMarca } from './escala'
 
 const FICHA = 206 // px de ancho de una ficha
-const CARRIL = 78 // px entre carriles
-const BASE = 56 // px desde el borde inferior hasta el primer carril
+const CARRIL = 72 // px entre carriles (la ficha mide ~62)
+const BASE = 54 // px desde el borde inferior hasta el primer carril
+const TECHO = 76 // px libres arriba del último carril (etiqueta del precio y coronas)
+const ORILLA = 16 // px mínimos entre una ficha y el borde (la ganadora crece y lleva sello)
 
 /**
  * Recta numérica de la revelación.
@@ -28,8 +30,8 @@ export function Recta({ filas, jugadores, precio, etapa }: { filas: FilaResultad
   const choques = carriles(xs, (FICHA + 6) / ancho, 4)
   // si nadie choca, zigzag para que parezcan banderitas y se lea mejor
   const lanes = Math.max(0, ...choques) === 0 && xs.length > 1 ? xs.map((_, i) => i % 2) : choques
-  const alto = Math.max(290, BASE + (Math.max(0, ...lanes) + 1) * CARRIL + 96)
-  const medio = FICHA / 2 / ancho
+  const alto = Math.max(280, BASE + (Math.max(0, ...lanes) + 1) * CARRIL + TECHO)
+  const medio = (FICHA / 2 + ORILLA) / ancho
   const xp = esc.pos(precio)
   const nombre = new Map(jugadores.map((j) => [j.id, j]))
   const veredicto = etapa >= 3
@@ -58,7 +60,7 @@ export function Recta({ filas, jugadores, precio, etapa }: { filas: FilaResultad
             <div className="pj-punto" style={{ left: `${x * 100}%`, background: a.color, animationDelay: `${i * 220}ms` }} />
             <div
               className={`pj-ficha ${cls} ${f.exacto && veredicto ? 'exacto' : ''}`}
-              style={{ left: `${cx * 100}%`, bottom: BASE + lanes[i] * CARRIL, width: FICHA, animationDelay: `${i * 220}ms`, ['--tallo' as string]: `${BASE - 40 + lanes[i] * CARRIL}px` }}
+              style={{ left: `${cx * 100}%`, bottom: BASE + lanes[i] * CARRIL, width: FICHA, animationDelay: `${i * 220}ms`, ['--tallo' as string]: `${BASE - 38 + lanes[i] * CARRIL}px` }}
             >
               {f.ganador && veredicto && <span className="pj-corona">👑</span>}
               <span className="pj-ficha-av" style={{ background: a.color }}>{a.emoji}</span>

@@ -36,6 +36,9 @@ const forceLocal = typeof window !== 'undefined' && new URLSearchParams(window.l
 
 export const realtimeMode: 'supabase' | 'local' = URL_ && KEY && !forceLocal ? 'supabase' : 'local'
 
+/** Mensajes que se guardan mientras la sala no está conectada. */
+const MAX_QUEUE = 30
+
 /** Id estable del dispositivo/pestaña (sessionStorage: cada pestaña es un "celular" distinto al probar). */
 export function clientId(): string {
   const k = 'dsc-arcade:client-id'
@@ -94,8 +97,15 @@ export function openRoom(game: string, code: string): Room {
     status: 'connecting',
     send(type, data) {
       const m: Msg = { type, from: me, data }
-      if (room.status === 'online') rawSend(m)
-      else queue.push(m)
+      if (room.status === 'online') return rawSend(m)
+      // Sin conexión: del estado completo solo sirve el último (llega uno cada ~2 s),
+      // y la cola tiene tope para no soltar una avalancha de mensajes viejos al reconectar.
+      if (type === 'state') {
+        const prev = queue.findIndex((q) => q.type === 'state')
+        if (prev >= 0) queue.splice(prev, 1)
+      }
+      queue.push(m)
+      if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE)
     },
     on(type, cb) {
       const set = handlers.get(type) ?? new Set()

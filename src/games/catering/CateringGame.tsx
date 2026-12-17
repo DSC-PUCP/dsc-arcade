@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { config } from '../../lib/config'
 import type { PrizeCtx } from '../../lib/prize'
 import { sfx } from '../../lib/sfx'
+import { useStored } from '../../lib/storage'
 import { Mascot } from '../../components/Mascot'
 import { TimerBar } from '../../components/TimerBar'
 import { CONTENIDO } from '../../data/catering'
@@ -13,6 +14,7 @@ import { Resultado } from './components/Resultado'
 import { Emergencias, Interrupcion } from './components/Interrupcion'
 import { Notificaciones } from './components/Notificaciones'
 import { Intro } from './components/Intro'
+import { musica } from './musica'
 import './catering.css'
 
 // En desarrollo, ?catering_s=20 acorta la partida para probar el final sin esperar los 2 minutos.
@@ -25,6 +27,7 @@ export function CateringGame({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
   const [pantalla, setPantalla] = useState<Pantalla>('intro')
   const [partida, setPartida] = useState(0)
   const [final, setFinal] = useState<Estado | null>(null)
+  const [conMusica, setConMusica] = useStored<boolean>('catering-musica', true)
 
   const empezar = () => {
     sfx.click()
@@ -33,16 +36,16 @@ export function CateringGame({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
     setPantalla('jugando')
   }
 
-  if (pantalla === 'intro') return <Intro segundos={CFG.gameSeconds} dias={CFG.days} premio={CFG.prizeMinScore} onStart={empezar} />
+  if (pantalla === 'intro') return <Intro segundos={CFG.gameSeconds} dias={CFG.days} premio={CFG.prizeMinScore} musica={conMusica} onMusica={setConMusica} onStart={empezar} />
   if (pantalla === 'fin' && final) return <Resultado estado={final} onAgain={empezar} onPrize={onPrize} />
-  return <Partida key={partida} onFin={(s) => { setFinal(s); setPantalla('fin') }} />
+  return <Partida key={partida} conMusica={conMusica} onMusica={setConMusica} onFin={(s) => { setFinal(s); setPantalla('fin') }} />
 }
 
 // ---------- partida ----------
 
 const reducer = (s: Estado, a: Accion) => paso(s, a, CONTENIDO, CFG)
 
-function Partida({ onFin }: { onFin: (s: Estado) => void }) {
+function Partida({ conMusica, onMusica, onFin }: { conMusica: boolean; onMusica: (m: boolean) => void; onFin: (s: Estado) => void }) {
   const [s, dispatch] = useReducer(reducer, undefined, () => crearEstado(CONTENIDO, CFG, Date.now()))
   const fin = s.fase === 'fin'
 
@@ -110,6 +113,16 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
   const left = s.carta ? Math.max(0, s.carta.limite - s.carta.transcurrido) : 0
   const interrupcion = s.interrupcion ? CONTENIDO.interrupciones.find((x) => x.id === s.interrupcion!.id) : undefined
   const panico = d > CFG.days - 3
+
+  // Música de fondo: suena mientras dura la partida y se acelera en modo pánico.
+  useEffect(() => {
+    if (!conMusica || fin) return
+    musica.start()
+    return () => musica.stop()
+  }, [conMusica, fin])
+  useEffect(() => {
+    musica.setPanico(panico)
+  }, [panico])
   const urgente = s.fase === 'carta' && left > 0 && left <= 2 ? Math.ceil(left * 2) : 0
   useEffect(() => {
     if (urgente) sfx.tick()
@@ -122,6 +135,15 @@ function Partida({ onFin }: { onFin: (s: Estado) => void }) {
       <div className="cat-top">
         <Calendario dia={d} dias={CFG.days} />
         <span className="pill lilac">✨ Aura {s.stats.aura}</span>
+        <button
+          className="icon-btn"
+          title={conMusica ? 'Apagar música' : 'Prender música'}
+          aria-label={conMusica ? 'Apagar música' : 'Prender música'}
+          aria-pressed={conMusica}
+          onClick={(e) => { e.currentTarget.blur(); onMusica(!conMusica) }}
+        >
+          {conMusica ? '🎵' : '🔕'}
+        </button>
         <Mascot mood={s.feedback?.bugle ?? (s.feedback?.tipo === 'abandono' || s.feedback?.tipo === 'tiempo' ? 'sad' : 'think')} size={64} />
       </div>
       <TimerBar left={s.fase === 'carta' ? left : 0} total={s.carta?.limite ?? 1} />

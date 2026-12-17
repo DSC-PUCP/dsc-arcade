@@ -55,7 +55,8 @@ export function escala(valores: number[]): Escala {
   const d0 = Math.max(lo > 0 ? 0 : -span * PAD, a - span * PAD)
   const d1 = b + span * PAD
   const pos = (v: number) => (v - d0) / (d1 - d0)
-  const step = niceStep(d1 - d0)
+  // marcas cada S/ 1 como mínimo: "0.2" en una recta de soles confunde (pasa con trampas de S/ 0)
+  const step = Math.max(1, niceStep(d1 - d0))
   const marcas: number[] = []
   for (let v = Math.ceil(d0 / step) * step; v <= d1; v += step) {
     const x = pos(v)

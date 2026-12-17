@@ -104,6 +104,8 @@ export interface Game {
   players: Record<string, Player>
   /** Orden de llegada (para listas estables). */
   order: string[]
+  /** Ids que el facilitador sacó con ✕: el `hello` automático ya no los vuelve a meter. */
+  kicked: string[]
   boards: Record<TeamId, Board>
   q: RoundQ | null
   answers: Record<string, { choice: number; ms: number }>
@@ -150,7 +152,7 @@ export function createGame(cfg: BatallaCfg, bank: Pregunta[], seed = Date.now())
   return {
     cfg, bank, seed, rng: mulberry32(seed),
     phase: 'lobby', phaseStart: 0, deadline: Infinity, round: 0, gameStart: 0, gameEnd: Infinity,
-    players: {}, order: [],
+    players: {}, order: [], kicked: [],
     boards: { A: emptyBoard(cfg.boardSize), B: emptyBoard(cfg.boardSize) },
     q: null, answers: {}, bombs: {}, carry: { A: 0, B: 0 }, cross: [], aims: {}, events: [], used: [], result: null, seq: 0,
   }
@@ -175,13 +177,14 @@ export function smallerTeam(g: Game, now: number): TeamId {
   return teamOf(g, 'A').length <= teamOf(g, 'B').length ? 'A' : 'B'
 }
 
-export type JoinResult = 'ok' | 'again' | 'full' | 'name'
+export type JoinResult = 'ok' | 'again' | 'full' | 'name' | 'kicked'
 
 /**
  * Entra a la sala o vuelve a ella (recarga). En el lobby se asigna al equipo más chico; a mitad de partida
  * también, y si ese equipo tiene un servidor bot en pie, el recién llegado lo adopta.
+ * `explicit` = el jugador tocó "¡Entrar!" (no es el `hello` automático): eso perdona un ✕ anterior.
  */
-export function join(g: Game, id: string, rawName: string, now: number): JoinResult {
+export function join(g: Game, id: string, rawName: string, now: number, explicit = true): JoinResult {
   const known = g.players[id]
   const name = cleanName(rawName)
   if (known) {
@@ -191,6 +194,10 @@ export function join(g: Game, id: string, rawName: string, now: number): JoinRes
     return 'again'
   }
   if (!name) return 'name'
+  if (g.kicked.includes(id)) {
+    if (!explicit) return 'kicked'
+    g.kicked = g.kicked.filter((x) => x !== id)
+  }
   const team = smallerTeam(g, now)
   if (teamOf(g, team).length >= g.cfg.maxPerTeam) return 'full'
   g.players[id] = { id, name, team, lastSeen: now, correct: 0, correctMs: 0, hits: 0, shots: 0, sunk: 0 }
@@ -227,6 +234,13 @@ export function removePlayer(g: Game, id: string): boolean {
   delete g.players[id]
   g.order = g.order.filter((x) => x !== id)
   return bump(g)
+}
+
+/** ✕ del facilitador: lo saca y no deja que el `hello` automático de su celular lo vuelva a meter. */
+export function kickPlayer(g: Game, id: string): boolean {
+  if (!removePlayer(g, id)) return false
+  if (!g.kicked.includes(id)) g.kicked.push(id)
+  return true
 }
 
 export function canStart(g: Game, now: number): boolean {

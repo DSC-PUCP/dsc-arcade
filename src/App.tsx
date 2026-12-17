@@ -30,10 +30,10 @@ const GAMES: { id: GameId; emoji: string; title: string; desc: string; tag: stri
   { id: 'truth', emoji: '🤖', title: '¿Verdad o Alucinación?', desc: 'Datos técnicos convincentes… ¿o inventados por una IA?', tag: '1 min', color: '#9fd8ff' },
   { id: 'catering', emoji: '🍕', title: '¿Y EL CATERING?', desc: 'Organiza una hackathon en 14 días… o en 2 minutos.', tag: '2 min', color: 'var(--coral)' },
   { id: 'precio', emoji: '🏷️', title: 'Precio Justo Tech', desc: 'Adivina cuánto cuesta… sin pasarte. Cada uno desde su celular.', tag: 'Grupal · QR', color: '#ffb86b' },
-  { id: 'batalla', emoji: '💣', title: 'Batalla de Equipos', desc: 'Equipo vs equipo: acierta preguntas tech y bombardea al rival.', tag: '4 vs 4 · QR', color: '#9fd8ff' },
+  { id: 'batalla', emoji: '💣', title: 'Batalla de Equipos', desc: 'Equipo vs equipo: acierta preguntas tech y bombardea al rival.', tag: '4 vs 4 · QR', color: '#8be0c4' },
 ]
 
-const TAGLINES = ['¿Puedes encontrar el bug en 15 segundos? 🐛', '¿Escribes código más rápido que un compilador? ⌨️', '¿Distingues una verdad de una alucinación de IA? 🤖', 'Juega, gana premios y únete a la comunidad 💚']
+const TAGLINES = ['¿Puedes encontrar el bug en 15 segundos? 🐛', '¿Escribes código más rápido que un compilador? ⌨️', '¿Distingues una verdad de una alucinación de IA? 🤖', '¿Le ganas a tu causa desde el celular? 📱', 'Juega, gana premios y únete a la comunidad 💚']
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(screenFromPath)

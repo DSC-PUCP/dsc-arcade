@@ -35,7 +35,7 @@ export const PRODUCTOS: Producto[] = [
   { id: 'pasta-termica', nombre: 'Pasta térmica Arctic MX-4', emoji: '🧴', specs: ['Jeringa de 4 g', 'Para CPU y GPU'], precio: 35, dato: 'Se pone del tamaño de una arveja. No más.', fuente: EST, fecha: '2026-12' },
 
   // ---------- Medio (S/ 60 – 400) ----------
-  { id: 'g502', nombre: 'Mouse Logitech G502 Hero', emoji: '🎮', specs: ['25 600 DPI', '11 botones', 'Pesas ajustables'], precio: 159, dato: 'Once botones. Usarás dos.', fuente: 'Falabella Perú', fecha: '2026-12' },
+  { id: 'g502', nombre: 'Mouse Logitech G502 Hero', emoji: '🖱️', specs: ['25 600 DPI', '11 botones', 'Pesas ajustables'], precio: 159, dato: 'Once botones. Usarás dos.', fuente: 'Falabella Perú', fecha: '2026-12' },
   { id: 'dominio-pe', nombre: 'Dominio .pe (1 año)', emoji: '🌐', specs: ['tunombre.pe', 'Registro de un año'], precio: 110, dato: 'El .pe es el dominio oficial de Perú desde 1991.', fuente: 'kom.pe (precio promo 1er año)', fecha: '2026-12' },
   { id: 'kumara', nombre: 'Teclado mecánico Redragon Kumara', emoji: '⌨️', specs: ['Switches rojos', 'Formato TKL', 'Luces RGB'], precio: 149, dato: 'El clac-clac también es parte del rendimiento.', fuente: EST, fecha: '2026-12' },
   { id: 'chatgpt-plus', nombre: 'ChatGPT Plus (1 mes)', emoji: '🧠', specs: ['Suscripción mensual', '20 dólares'], precio: 72, dato: 'Precio en dólares: el tipo de cambio también juega.', fuente: 'estimado (USD 20 × 3.6)', fecha: '2026-12' },
@@ -65,7 +65,7 @@ export const PRODUCTOS: Producto[] = [
 
   // ---------- Trampas ----------
   { id: 'pano-apple', nombre: 'Paño de limpieza de Apple', emoji: '🧽', specs: ['Microfibra suave', 'Logo de la manzana'], precio: 99, trampa: true, dato: 'Sí, es un trapito. "Compatible" con todos sus equipos.', fuente: 'Líbero (EUR 25 ≈ S/ 99)', fecha: '2024-06' },
-  { id: 'vscode', nombre: 'Licencia de VS Code', emoji: '🆓', specs: ['Editor de código', 'Licencia de por vida'], precio: 0, trampa: true, dato: 'Gratis y open source. El café sí se paga.', fuente: 'gratuito', fecha: '2026-12' },
+  { id: 'vscode', nombre: 'Licencia de VS Code', emoji: '🧑‍💻', specs: ['Editor de código', 'Licencia de por vida'], precio: 0, trampa: true, dato: 'Gratis y open source. El café sí se paga.', fuente: 'gratuito', fecha: '2026-12' },
   { id: 'ruedas-mac', nombre: 'Kit de ruedas para Mac Pro', emoji: '🛞', specs: ['Cuatro ruedas', 'Acero inoxidable'], precio: 2500, trampa: true, dato: 'Cuatro ruedas a precio de laptop. Ya lo descontinuaron.', fuente: 'Apple (USD 699 × 3.6), MacRumors', fecha: '2026-03' },
   { id: 'student-pack', nombre: 'GitHub Student Developer Pack', emoji: '🎓', specs: ['Herramientas pro', 'Dominios y nube'], precio: 0, trampa: true, dato: 'Gratis con tu correo universitario. ¡Pídelo hoy!', fuente: 'gratuito', fecha: '2026-12' },
 ]

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  advance, aim, answer, canStart, computeResult, createGame, crossCells, finish, finishPlacement, fleetDown, join, movePlayer,
+  advance, aim, answer, canStart, computeResult, createGame, crossCells, finish, finishPlacement, fleetDown, join, kickPlayer, movePlayer,
   place, removePlayer, seen, shipCells, snapshot, start, teamBombs, teamOf, tick, toLobby, ONLINE_MS, LOBBY_DROP_MS,
   type BatallaCfg, type Game, type Pregunta, type TeamId,
 } from './engine.ts'
@@ -62,6 +62,18 @@ test('lobby: mover de equipo, quitar, y se cae quien se desconecta', () => {
   tick(g, LOBBY_DROP_MS + 10)
   assert.deepEqual(g.order, ['a'])
   assert.ok(!canStart(g, LOBBY_DROP_MS + 10), 'necesita al menos 1 por equipo')
+})
+
+test('lobby: el ✕ no se deshace con el hello automático, pero sí si vuelve a tocar Entrar', () => {
+  const g = createGame(CFG, BANK, 1)
+  join(g, 'a', 'Ana', 0); join(g, 't', 'Troll', 0)
+  assert.ok(kickPlayer(g, 't'))
+  assert.equal(join(g, 't', 'Troll', 100, false), 'kicked', 'hello automático: rechazado')
+  assert.equal(g.order.join(), 'a')
+  assert.equal(join(g, 't', 'Troll', 200), 'ok', 'tocó Entrar otra vez')
+  assert.deepEqual(g.kicked, [])
+  start(g, 300)
+  assert.ok(!kickPlayer(g, 'a'), 'a mitad de partida no se saca a nadie')
 })
 
 test('colocación: valida bordes, superposición y permite moverse', () => {

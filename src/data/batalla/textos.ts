@@ -40,5 +40,3 @@ export const FINAL: Record<'flota' | 'celdas' | 'punteria' | 'rapidez' | 'empate
   rapidez: 'Empate total: ganó por responder más rápido',
   empate: 'Empate técnico: los dos datacenters en pie',
 }
-
-export const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)]

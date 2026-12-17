@@ -47,6 +47,8 @@ export const son = {
   silbido: () => tone(1400, 0.35, 'sine', 0.05, 0, -900),
   tap: () => tone(520, 0.06, 'triangle', 0.06),
   mira: () => { tone(880, 0.05, 'square', 0.04); tone(1320, 0.07, 'square', 0.04, 0.05) },
+  /** Cuenta regresiva: 3, 2 (grave) y 1 (agudo). */
+  tic: (ultimo = false) => tone(ultimo ? 1320 : 880, ultimo ? 0.16 : 0.09, 'square', 0.05),
 }
 
 /** Vibración en celulares (si el navegador la soporta). */

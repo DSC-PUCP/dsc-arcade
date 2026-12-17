@@ -41,7 +41,7 @@ export function Tablero(props: {
   const eq = EQUIPOS[team]
   const cells = Array.from({ length: size * size }, (_, i) => i)
   return (
-    <div className={`bt-board ${props.className ?? ''}`} style={{ ['--team' as string]: eq.color, ['--team-soft' as string]: eq.suave, ['--n' as string]: size, ...props.style }}>
+    <div className={`bt-board ${props.label === 'name' ? 'names' : ''} ${props.className ?? ''}`} style={{ ['--team' as string]: eq.color, ['--team-ink' as string]: eq.tinta, ['--team-soft' as string]: eq.suave, ['--n' as string]: size, ...props.style }}>
       <div className="bt-cols">{cells.slice(0, size).map((c) => <span key={c}>{letra(c)}</span>)}</div>
       <div className="bt-body">
         <div className="bt-rows">{cells.slice(0, size).map((r) => <span key={r}>{r + 1}</span>)}</div>
@@ -55,7 +55,8 @@ export function Tablero(props: {
             )
           })}
           {ships.map((s) => (
-            <div key={s.owner + s.cells.join()} className={`bt-ship ${s.sunk ? 'sunk' : ''} ${s.owner && s.owner === props.me ? 'mine' : ''} ${s.owner ? '' : 'bot'}`} style={shipBox(size, s.cells)}>
+            <div key={s.owner + s.cells.join()} style={shipBox(size, s.cells)}
+              className={`bt-ship ${s.sunk ? 'sunk' : ''} ${s.owner && s.owner === props.me ? 'mine' : ''} ${s.owner ? '' : 'bot'} ${s.cells[1] - s.cells[0] === size ? 'v' : ''}`}>
               <span>{s.sunk ? '💀' : s.owner ? '🖥️' : '🤖'}</span>
               {props.label !== 'none' && <b>{props.label === 'initials' ? iniciales(s.name) : s.name}</b>}
             </div>

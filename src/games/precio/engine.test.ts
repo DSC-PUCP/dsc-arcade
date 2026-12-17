@@ -6,6 +6,7 @@ import {
 } from './engine.ts'
 import { carriles, escala } from './escala.ts'
 import { PRODUCTOS, type Producto } from '../../data/precio/productos.ts'
+import { TUTORIAL } from '../../data/precio/textos.ts'
 
 const CFG: ConfigPrecio = {
   rounds: 5, secondsPerBid: 20, maxPlayers: 10, maxBid: 99999, exactPct: 2, winnerBonus: 25, exactBonus: 50, prizeMinAvgSolo: 90, trapChance: 0.6,
@@ -382,6 +383,7 @@ test('recta: log con montos muy separados, lineal si están cerca; todo dentro d
   assert.ok(Math.abs(uno.pos(500) - 0.5) < 0.01, 'un solo valor queda al centro')
   const cero = escala([0, 0])
   assert.ok(cero.pos(0) > 0 && cero.pos(0) < 1)
+  assert.ok(escala([0, 0, 1, 1]).marcas.every((m) => Number.isInteger(m)), 'sin marcas de centavos (trampa de S/ 0)')
   const conCero = escala([0, 5, 2500])
   for (const v of [0, 5, 2500]) assert.ok(conCero.pos(v) >= 0 && conCero.pos(v) <= 1)
 })
@@ -424,4 +426,12 @@ test('contenido: ≥30 productos, ids únicos, precios válidos, textos dentro d
   }
   const precios = PRODUCTOS.map((p) => p.precio)
   assert.ok(Math.min(...precios.filter((x) => x > 0)) <= 15 && Math.max(...precios) >= 6000, 'rango amplio')
+})
+
+test('contenido: tutorial del lobby de máximo 3 líneas cortas', () => {
+  assert.ok(TUTORIAL.length >= 1 && TUTORIAL.length <= 3)
+  for (const l of TUTORIAL) {
+    assert.ok(l.emoji.length > 0, 'cada línea lleva emoji')
+    assert.ok(palabras(l.texto) <= 10 && l.texto.length <= 52, `línea de tutorial larga: "${l.texto}"`)
+  }
 })

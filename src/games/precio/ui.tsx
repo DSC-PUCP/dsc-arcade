@@ -21,10 +21,11 @@ export function ProductoArte({ id, emoji, size }: { id: string; emoji: string; s
   )
 }
 
-/** Número que sube de 0 al valor (para el precio real). */
+/** Número que sube de 0 al valor (para el precio real). Con `ms` ≤ 0 muestra el valor de una. */
 export function CuentaSoles({ valor, ms = 1000 }: { valor: number; ms?: number }) {
   const [v, setV] = useState(0)
   useEffect(() => {
+    if (ms <= 0) return
     const t0 = performance.now()
     const h = { raf: 0 }
     const frame = (t: number) => {
@@ -36,5 +37,5 @@ export function CuentaSoles({ valor, ms = 1000 }: { valor: number; ms?: number }
     h.raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(h.raf)
   }, [valor, ms])
-  return <>{soles(v)}</>
+  return <>{soles(ms > 0 ? v : valor)}</>
 }

@@ -9,12 +9,12 @@ import { emitBugle } from '../../lib/bugle/bus'
 import { Mascot } from '../../components/Mascot'
 import { TimerBar } from '../../components/TimerBar'
 import {
-  advance, aim, answer, canStart, createGame, finish, join, movePlayer, place, removePlayer, rival, seen,
+  advance, aim, answer, canStart, createGame, finish, join, kickPlayer, movePlayer, place, rival, seen,
   snapshot, snapShips, start, tick, toLobby, TEAMS,
-  type BatallaCfg, type BombEvent, type Dir, type Snap, type SnapPlayer, type TeamId,
+  type BatallaCfg, type BombEvent, type Dir, type Game, type Snap, type SnapPlayer, type TeamId,
 } from './engine'
 import { PREGUNTAS } from '../../data/batalla/preguntas'
-import { EQUIPOS, FINAL, FRASES, OPCIONES, pick } from '../../data/batalla/textos'
+import { EQUIPOS, FINAL, FRASES, OPCIONES } from '../../data/batalla/textos'
 import { Tablero } from './Tablero'
 import { coord, iniciales, maskShots, mmss, shownEvents, withArms, type Mark } from './vista'
 import { son } from './sonidos'
@@ -36,24 +36,27 @@ export function Batalla({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
 
   useEffect(() => {
     const room = openRoom('batalla', code)
-    let lastSeq = -1, lastAt = 0
+    // Último estado difundido y última fase vista (para avisar a Bugle al cambiar de fase).
+    const sent = { seq: -1, at: 0, ph: g.phase }
     const flush = (force = false) => {
       const now = Date.now()
       tick(g, now)
+      if (g.phase !== sent.ph) { sent.ph = g.phase; contarABugle(g) }
       const s = snapshot(g, now)
       setSnap(s)
-      if (force || (g.seq !== lastSeq && now - lastAt >= 90) || now - lastAt > 2000) {
+      if (force || (g.seq !== sent.seq && now - sent.at >= 90) || now - sent.at > 2000) {
         room.send('state', s)
-        lastSeq = g.seq
-        lastAt = now
+        sent.seq = g.seq
+        sent.at = now
       }
     }
     flushRef.current = flush
-    const reply = (from: string, r: string) => { if (r === 'full' || r === 'name') room.send('reject', { to: from, reason: r }) }
+    const reply = (from: string, r: string) => { if (r === 'full' || r === 'name' || r === 'kicked') room.send('reject', { to: from, reason: r }) }
     const offs = [
+      // `hello` = latido del celular; si trae nombre y no lo conocemos, entra solo (recarga o reconexión).
       room.on<{ name?: string }>('hello', (d, from) => {
         const now = Date.now()
-        if (!seen(g, from, now) && d?.name) reply(from, join(g, from, String(d.name), now))
+        if (!seen(g, from, now) && d?.name) reply(from, join(g, from, String(d.name), now, false))
         flush()
       }),
       room.on<{ name?: string }>('join', (d, from) => { reply(from, join(g, from, String(d?.name ?? ''), Date.now())); flush() }),
@@ -93,7 +96,7 @@ export function Batalla({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [ph, g, doStart, doSkip, doRematch])
 
-  // Sonidos y Bugle por cambio de fase.
+  // Sonidos por cambio de fase.
   const rd = snap.rd
   useEffect(() => {
     if (ph === 'place') sfx.whoosh()
@@ -101,11 +104,12 @@ export function Batalla({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
     if (ph === 'bomb') son.silbido()
   }, [ph, rd])
 
+  const canGo = ph === 'lobby' && TEAMS.every((t) => snap.ps.filter((p) => p.t === t && p.on).length >= CFG.minPerTeam)
   return (
     <div className="bt-host">
       {ph === 'lobby' ? (
-        <Lobby snap={snap} code={code} status={status} canGo={canStart(g, Date.now())} onStart={doStart}
-          onMove={(id) => act(() => movePlayer(g, id))} onRemove={(id) => act(() => removePlayer(g, id))} />
+        <Lobby snap={snap} code={code} status={status} canGo={canGo} onStart={doStart}
+          onMove={(id) => act(() => movePlayer(g, id))} onRemove={(id) => act(() => kickPlayer(g, id))} />
       ) : ph === 'end' ? (
         <Final snap={snap} onPrize={onPrize} onRematch={doRematch} />
       ) : (
@@ -113,6 +117,25 @@ export function Batalla({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
       )}
     </div>
   )
+}
+
+/** Bugle: resumen al empezar la resolución de cada ronda y al terminar la partida. */
+function contarABugle(g: Game) {
+  if (g.phase === 'resolve') {
+    const evs = g.events
+    const caidos = evs.flatMap((e) => e.sunk.map((s) => `${EQUIPOS[e.team].nombre} tumbó el server de ${s}`))
+    const hits = evs.filter((e) => e.cells.some((c) => c.hit)).length
+    emitBugle({ type: 'batalla_ronda', detalle: `ronda ${g.round}: ${hits} bombas acertadas de ${evs.length}${caidos.length ? '. ' + caidos.join('; ') : ''}` })
+  } else if (g.phase === 'end' && g.result) {
+    const res = g.result
+    const mvp = res.mvp ? g.players[res.mvp] : null
+    emitBugle({
+      type: 'batalla_final',
+      ganador: res.winner === 'draw' ? 'empate' : EQUIPOS[res.winner].nombre,
+      marcador: `${res.score.A}–${res.score.B}`,
+      detalle: `${FINAL[res.reason]}${mvp ? `. MVP: ${mvp.name} con ${mvp.hits} impactos` : ''}`,
+    })
+  }
 }
 
 // ---------- Lobby ----------
@@ -173,50 +196,59 @@ function Lobby(props: {
 
 // ---------- Partida ----------
 
+/** Frase fija por explosión (se deriva del índice, así no cambia en cada render). */
+const fraseDe = (e: BombEvent, rd: number, i: number) => {
+  const lista = e.sunk.length ? FRASES.hundido : e.cells.some((c) => c.hit) ? FRASES.tocado : FRASES.agua
+  return lista[(rd * 7 + i * 3) % lista.length]
+}
+
+/** Golpes recibidos por el datacenter de `t` en las explosiones ya mostradas (cambia → sacudida). */
+const golpes = (snap: Snap, shown: number, t: TeamId) =>
+  snap.ev.slice(0, shown).filter((e) => rival(e.team) === t && e.cells.some((c) => c.hit)).length
+
 function useResolveAnim(snap: Snap) {
   const shown = shownEvents(snap, snap.left)
   const last: BombEvent | null = snap.ph === 'resolve' && shown > 0 ? snap.ev[shown - 1] : null
-  const [shake, setShake] = useState<Record<TeamId, number>>({ A: 0, B: 0 })
-  const [frase, setFrase] = useState('')
   const prev = useRef(0)
+  // Sonido y confetti cuando cae cada explosión.
   useEffect(() => {
     if (snap.ph !== 'resolve') { prev.current = 0; return }
     if (shown <= prev.current) return
     const e = snap.ev[shown - 1]
     prev.current = shown
-    const hit = e.cells.some((c) => c.hit)
-    if (e.sunk.length) { son.hundido(); setFrase(pick(FRASES.hundido)) }
-    else if (hit) { son.boom(); setFrase(pick(FRASES.tocado)) }
-    else { son.splash(); setFrase(pick(FRASES.agua)) }
-    if (hit) setShake((s) => ({ ...s, [rival(e.team)]: s[rival(e.team)] + 1 }))
-    if (e.sunk.length) burst(true)
+    if (e.sunk.length) { son.hundido(); burst(true) }
+    else if (e.cells.some((c) => c.hit)) son.boom()
+    else son.splash()
   }, [shown, snap.ph, snap.ev])
-  const shots = snap.ph === 'resolve' ? maskShots(snap, shown) : snap.st
+  const resolving = snap.ph === 'resolve'
+  const shots = resolving ? maskShots(snap, shown) : snap.st
   const fresh = new Set(last ? last.cells.map((c) => c.cell) : [])
+  const shake: Record<TeamId, number> = { A: resolving ? golpes(snap, shown, 'A') : 0, B: resolving ? golpes(snap, shown, 'B') : 0 }
+  const frase = last ? fraseDe(last, snap.rd, shown) : ''
   return { shown, last, shots, fresh, shake, frase }
+}
+
+/** Pitido en los últimos 3 s de la colocación, la pregunta y el bombardeo (solo si el conteo llegó normal hasta 4). */
+function useCuentaRegresiva(ph: Snap['ph'], rd: number, secs: number | null) {
+  const st = useRef({ key: '', armed: false })
+  useEffect(() => {
+    const key = `${ph}:${rd}`
+    if (st.current.key !== key) st.current = { key, armed: false }
+    if (ph !== 'place' && ph !== 'question' && ph !== 'bomb') return
+    if (secs === 4) st.current.armed = true
+    else if (st.current.armed && secs !== null && secs >= 1 && secs <= 3) son.tic(secs === 1)
+  }, [ph, rd, secs])
 }
 
 function Partida({ snap, onSkip, onFinish }: { snap: Snap; onSkip: () => void; onFinish: () => void }) {
   const anim = useResolveAnim(snap)
   const byId = useMemo(() => Object.fromEntries(snap.ps.map((p) => [p.i, p])), [snap.ps])
   const score = { A: anim.shots.B.split('x').length - 1, B: anim.shots.A.split('x').length - 1 }
-
-  // Bugle: resumen de la ronda cuando empieza la resolución.
-  const ph = snap.ph, rd = snap.rd
-  const evRef = useRef(snap.ev)
-  evRef.current = snap.ev
-  const psRef = useRef(byId)
-  psRef.current = byId
-  useEffect(() => {
-    if (ph !== 'resolve') return
-    const evs = evRef.current
-    const caidos = evs.flatMap((e) => e.sunk.map((s) => `${EQUIPOS[e.team].nombre} tumbó el server de ${s}`))
-    const hits = evs.filter((e) => e.cells.some((c) => c.hit)).length
-    emitBugle({ type: 'batalla_ronda', detalle: `ronda ${rd}: ${hits} bombas acertadas de ${evs.length}${caidos.length ? '. ' + caidos.join('; ') : ''}` })
-  }, [ph, rd])
+  useCuentaRegresiva(snap.ph, snap.rd, snap.left !== null ? Math.ceil(snap.left / 1000) : null)
 
   const left = snap.left !== null ? snap.left / 1000 : 0
   const total = PHASE_SECONDS[snap.ph]
+  const off = snap.ps.filter((p) => !p.on)
 
   return (
     <div className="bt-game">
@@ -225,9 +257,12 @@ function Partida({ snap, onSkip, onFinish }: { snap: Snap; onSkip: () => void; o
         <span className={`pill bt-clock ${snap.gl !== null && snap.gl < 30000 ? 'coral' : ''}`}>⏱ {mmss(snap.gl ?? 0)}</span>
         <div className="bt-score">
           <span className="bt-chip A">☀️ {score.A}</span>
-          <span className="bt-score-sep">💥 celdas tumbadas 💥</span>
+          <span className="bt-score-sep">💥 celdas tumbadas</span>
           <span className="bt-chip B">{score.B} 🌙</span>
         </div>
+        {off.length > 0 && (
+          <span className="pill coral bt-off" title={off.map((p) => p.n).join(', ')}>📵 {off.length === 1 ? `${off[0].n} sin señal` : `${off.length} sin señal`}</span>
+        )}
         <span className="spacer" />
         <button className="btn sm white" onClick={onSkip} title="Enter">⏭ Saltar</button>
         <button className="btn sm coral" onClick={onFinish}>🏁 Terminar</button>
@@ -259,14 +294,13 @@ function EquipoPanel(props: { t: TeamId; snap: Snap; shots: string; fresh?: Set<
     <div className={`card bt-panel ${t}`}>
       <div className="bt-panel-head">
         <h3>{eq.emoji} {eq.nombre}</h3>
-        <span className="bt-servers" title="Servidores en pie">{ships.map((s, i) => <span key={i}>{s.sunk ? '💀' : '🖥️'}</span>)}</span>
+        {snap.ph !== 'place' && <span className="bt-servers" title="Servidores en pie">🖥️ {alive}/{ships.length}</span>}
       </div>
-      <Tablero key={props.shake} className={props.shake ? 'shake' : ''} size={snap.sz} team={t} shots={props.shots}
+      <Tablero className={props.shake ? `bt-jolt${props.shake % 2}` : ''} size={snap.sz} team={t} shots={props.shots}
         ships={ships.filter((s) => s.sunk)} marks={withArms(snap.sz, marks)} fresh={props.fresh} label="name" />
       <div className="bt-roster">
         {ps.map((p) => <Jugador key={p.i} p={p} snap={snap} />)}
       </div>
-      {snap.ph !== 'place' && <div className="bt-alive">{alive}/{ships.length} servers en pie</div>}
     </div>
   )
 }
@@ -284,7 +318,7 @@ function Jugador({ p, snap }: { p: SnapPlayer; snap: Snap }) {
   return (
     <div className={`bt-mini ${p.on ? '' : 'off'} ${right ? 'right' : ''} ${wrong ? 'wrong' : ''} ${snap.ph === 'question' && p.a ? 'done' : ''}`}>
       <span className="bt-avatar sm">{iniciales(p.n)}</span>
-      <span className="bt-mini-name">{p.n}</span>
+      <span className="bt-mini-name">{!p.on && '📵 '}{p.n}</span>
       <span className="bt-mini-st">{status}</span>
     </div>
   )
@@ -352,7 +386,7 @@ function Centro({ snap, anim, byId }: { snap: Snap; anim: ReturnType<typeof useR
           <span className={`bt-chip ${e.team}`}>{EQUIPOS[e.team].emoji} {who}</span> {e.cross ? '⚡ cruz en' : '→'} <b>{e.cross ? coord(snap.sz, e.cells[0].cell) : cells.join(', ')}</b>
         </p>
         <p className="bt-frase">{anim.frase}</p>
-        <span className="muted">{anim.shown}/{snap.ev.length} bombas</span>
+        <span className="muted bt-count">{anim.shown}/{snap.ev.length} bombas</span>
       </div>
     )
   }
@@ -382,9 +416,7 @@ function Final({ snap, onPrize, onRematch }: { snap: Snap; onPrize: (c: PrizeCtx
   useEffect(() => {
     if (w === 'draw') sfx.lose()
     else { sfx.win(); party() }
-    const winner = w === 'draw' ? 'empate' : EQUIPOS[w].nombre
-    emitBugle({ type: 'batalla_final', ganador: winner, marcador, detalle: `${FINAL[res.reason]}${mvp ? `. MVP: ${mvp.n} con ${mvp.h} impactos` : ''}` })
-  }, []) // solo al montar la pantalla final
+  }, [w])
   const label = w === 'draw' ? `${EQUIPOS.A.nombre} y ${EQUIPOS.B.nombre}` : EQUIPOS[w].nombre
   const players = w === 'draw' ? snap.ps : snap.ps.filter((p) => p.t === w)
   return (
@@ -402,7 +434,7 @@ function Final({ snap, onPrize, onRematch }: { snap: Snap; onPrize: (c: PrizeCtx
           {players.map((p) => <span key={p.i} className="pill">{p.n}</span>)}
         </div>
         {mvp && (
-          <div className="bt-mvp pop">⭐ MVP: <b>{mvp.n}</b> · {mvp.h} impactos{mvp.s ? ` · ${mvp.s} server${mvp.s > 1 ? 's' : ''} tumbado${mvp.s > 1 ? 's' : ''}` : ''}</div>
+          <div className="bt-mvp pop">⭐ MVP: <b>{mvp.n}</b> · {mvp.h} impacto{mvp.h === 1 ? '' : 's'}{mvp.s ? ` · ${mvp.s} server${mvp.s > 1 ? 's' : ''} tumbado${mvp.s > 1 ? 's' : ''}` : ''}</div>
         )}
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn big sun" autoFocus onClick={() => onPrize({ game: 'batalla', gameLabel: 'Batalla de Equipos', player: label, score: `${marcador} celdas` })}>🎡 Girar la ruleta</button>

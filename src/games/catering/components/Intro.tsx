@@ -16,7 +16,7 @@ const PASOS = 3
  * (qué es una hackathon y sus 7 pilares, las reglas, y a quién te vas a cruzar).
  * Teclado: Enter/→ avanza, ← vuelve, Esc salta directo al juego.
  */
-export function Intro({ segundos, dias, premio, onStart }: { segundos: number; dias: number; premio: number; onStart: () => void }) {
+export function Intro({ segundos, dias, premio, musica, onMusica, onStart }: { segundos: number; dias: number; premio: number; musica: boolean; onMusica: (m: boolean) => void; onStart: () => void }) {
   const [paso, setPaso] = useState(0)
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function Intro({ segundos, dias, premio, onStart }: { segundos: number; d
 
   const ir = (n: number) => { sfx.click(); setPaso(n) }
 
-  if (paso === 0) return <Portada segundos={segundos} dias={dias} premio={premio} onTutorial={() => ir(1)} onStart={onStart} />
+  if (paso === 0) return <Portada segundos={segundos} dias={dias} premio={premio} musica={musica} onMusica={onMusica} onTutorial={() => ir(1)} onStart={onStart} />
 
   const bugle: Record<number, { mood: Mood; texto: string }> = {
     1: { mood: 'point', texto: HACKATHON.bugle },
@@ -94,7 +94,7 @@ const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // ---------- pantalla 0: chat de la junta ----------
 
-function Portada({ segundos, dias, premio, onTutorial, onStart }: { segundos: number; dias: number; premio: number; onTutorial: () => void; onStart: () => void }) {
+function Portada({ segundos, dias, premio, musica, onMusica, onTutorial, onStart }: { segundos: number; dias: number; premio: number; musica: boolean; onMusica: (m: boolean) => void; onTutorial: () => void; onStart: () => void }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     if (n >= CHAT_INTRO.length) return
@@ -122,6 +122,9 @@ function Portada({ segundos, dias, premio, onTutorial, onStart }: { segundos: nu
         <p style={{ margin: 0 }}>🎡 Ruleta con <b>{premio}</b> puntos.</p>
         <button className="btn big sun" onClick={onTutorial} autoFocus>¿Cómo se juega? 👀</button>
         <button className="btn white" onClick={onStart}>Ya sé jugar, ¡a organizar! ⏭️</button>
+        <button className={`btn sm ${musica ? 'lilac' : 'white'}`} aria-pressed={musica} onClick={() => { sfx.click(); onMusica(!musica) }}>
+          {musica ? '🎵 Música: sí' : '🔕 Música: no'}
+        </button>
       </div>
     </div>
   )

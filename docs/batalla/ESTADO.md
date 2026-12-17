@@ -1,4 +1,4 @@
-# Batalla de Equipos: estado (2026-12-17)
+# Batalla de Equipos: estado (2026-12-17, tras el E2E)
 
 Batalla naval tech por equipos: **☀️ Modo Claro vs 🌙 Modo Oscuro**. La laptop es el host; los celulares entran escaneando el QR.
 
@@ -51,23 +51,21 @@ Cómo se llegó aquí:
 
 ## Qué funciona
 
-- Pasan `npm run build` y `npm test` (71 pruebas en total, 23 de batalla). `npm run lint` da 0 errores y algunos warnings en los archivos de batalla (refs en render, `Date.now` en render, deps de un effect).
-- El motor está probado a fondo, y el host y el celular compilan. El protocolo es así: los celulares envían `hello`, `join`, `place`, `answer` y `aim`; el host responde con `state` (con throttle de ~90 ms y latido cada 2 s) y `reject` (`{to, reason}`).
+- `npm run build`, `npm test` (24 pruebas de batalla) y `npm run lint` con 0 errores y 0 avisos en los archivos de batalla.
+- **E2E en navegador pasa completo** (`scripts/e2e/batalla-e2e.mjs`): lobby con ⇄ y ✕, Enter para empezar, colocación (uno no coloca → al azar, bots completan), preguntas con aciertos y fallos, cruz ⚡, bombardeo, animación de resolución (máscara de disparos, sacudida, carteles), recarga de un celular, 📵 de un celular sin señal en la laptop, alguien que entra tarde y adopta un bot, final por flota hundida, 🔁 Revancha y segunda partida cortada con 🏁 → 🎡. Laptop 1280×800 sin scroll en todas las fases; celular 390×844 sin desborde. 0 errores de consola.
+- Arreglos de esta pasada: el ✕ ya no se deshace con el `hello` automático (`kickPlayer` + `g.kicked`; si el jugador vuelve a tocar "¡Entrar!" sí entra); el nombre guardado por sala ahora es por `clientId` (antes dos pestañas compartían nombre); `--team-ink` en `Tablero` reemplaza el selector frágil; Bugle se avisa desde el host (no desde efectos); textos de la laptop ≥ 20 px (salvo coordenadas del tablero, 18 px); nombres verticales en servidores verticales; pitido de cuenta regresiva (3-2-1) en la laptop.
 
 ## Qué falta o está a medias
 
-- **No se hizo el E2E con navegador.** La UI nunca se probó en vivo ni se revisó con screenshots. Lo primero es jugar una partida con `?rt=local` y corregir el diseño: tamaños a 1–2 m, desbordes, contraste de los servidores del equipo Oscuro (el selector `.bt-board[style*='3f3797'] .bt-ship` es un parche frágil y conviene pasar el color de texto como variable CSS `--team-ink` en `Tablero`) y la altura total a 1280×800.
-- Limpiar los warnings de lint en `Batalla.tsx` y `BatallaPhone.tsx`.
-- Sin verificar en vivo: la animación de resolución (`vista.eventTime` y `maskShots`), el shake del tablero, que la recarga del celular vuelva a su equipo (por código sí lo hace: clientId en sessionStorage más el nombre por sala en localStorage) y el layout del celular a 390×844.
-- No hay Supabase de verdad probado, solo el modo BroadcastChannel.
-- Ideas que no se hicieron: un indicador de quién se desconectó a mitad de partida en la laptop, y un sonido de cuenta regresiva.
+- Probar con Supabase real y celulares físicos en la red del stand.
+- Decisión humana: hoy el botón 🎡 sale también en un empate 0–0 (p. ej. si el facilitador corta con 🏁 al toque).
+- Pulido visual pendiente (no bloquea): los emojis 💥/🎯 dentro de las celdas se ven chicos (su `font-size` en % es del texto, no de la celda; se arregla con `container-type: inline-size` en `.bt-grid` y `cqw`), y en los tableros chicos del final algunos nombres horizontales se cortan.
 
 ## Cómo probar
 
 1. `npx vite --port 5175 --strictPort`
-2. Laptop: `http://localhost:5175/?rt=local` → tarjeta "Batalla de Equipos".
-3. Celulares: en **otras pestañas del mismo navegador**, `http://localhost:5175/play/batalla/<CÓDIGO>?rt=local`. Cada pestaña es un jugador distinto. Con dos pestañas ya se puede jugar 1 vs 1.
-4. Para el E2E con script hay playwright-core en `C:/Users/sebas/AppData/Local/Temp/claude/s/800286129686/scratchpad/pw` (con `chromium.launch({ channel: 'msedge' })`; ver `smoke.mjs`). Hay que abrir la laptop (1280×800) y de 4 a 6 páginas de 390×844 **en el mismo context** para que compartan el BroadcastChannel. **El script de la partida completa todavía no está escrito.** Los barridos de balance (`sweep*.ts`, `final.ts`, `final.txt`) están en `.../scratchpad/batalla/`.
+2. Laptop: `http://localhost:5175/?rt=local` → "Batalla de Equipos". Celulares: otras pestañas del mismo navegador en `http://localhost:5175/play/batalla/<CÓDIGO>?rt=local`.
+3. E2E: `PW_DIR=<carpeta con node_modules/playwright-core> node scripts/e2e/batalla-e2e.mjs http://localhost:5175`. Opcionales: `SHOTS_DIR` (capturas; por defecto `<tmp>/batalla-shots`), `PW_CHANNEL` (`msedge` por defecto; `''` = Chromium de Playwright), `HEADED=1`. Sale con código 1 si hay errores de consola o un paso falla. Tarda ~80 s.
 
 ## Archivos compartidos
 
