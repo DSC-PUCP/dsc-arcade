@@ -68,18 +68,17 @@
       "enabled": true,
       "minPerTeam": 1,
       "maxPerTeam": 4,
-      "placeSeconds": 20,
-      "questionSeconds": 12,
-      "revealSeconds": 3,
-      "bombSeconds": 10,
+      "placeSeconds": 30,
+      "questionSeconds": 15,
+      "revealSeconds": 6,
+      "bombSeconds": 14,
       "maxRounds": 7,
-      "gameSeconds": 240,
-      "bombsPerRound": 6,
+      "gameSeconds": 300,
+      "bombsPerRound": 7,
       "fleet": 4,
       "boardSize": 6,
       "shipLength": 2,
-      "crossBomb": true,
-      "crossCost": 1
+      "crossEvery": 3
     }
   },
   "wheel": {

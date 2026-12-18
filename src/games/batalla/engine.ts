@@ -27,11 +27,10 @@ export interface BatallaCfg {
   boardSize: number
   shipLength: number
   /**
-   * Si al equipo le sobran bombas (más que aciertos), el más rápido convierte su primera bomba en una bomba en cruz;
-   * cuesta `crossCost` bombas extra del presupuesto. Así la cruz sale igual de seguido en equipos grandes y chicos.
+   * Cada cuántas rondas hay "ronda relámpago ⚡": en ella, el más rápido de cada equipo que acierta convierte su
+   * primera bomba en una bomba en cruz (5 celdas). 0 = sin cruz. Antes salía casi todas las rondas y era demasiado fuerte.
    */
-  crossBomb: boolean
-  crossCost: number
+  crossEvery: number
 }
 
 export interface Pregunta {
@@ -124,7 +123,13 @@ export interface Game {
 
 export const ONLINE_MS = 8000
 export const LOBBY_DROP_MS = 15000
-const ALL_DONE_GRACE_MS = 1200
+/** Cuando todos ya apuntaron / respondieron / colocaron, quedan estos ms para que se vea qué pasó. */
+export const ALL_AIMED_GRACE_MS = 2500
+export const ALL_ANSWERED_GRACE_MS = 1500
+export const ALL_PLACED_GRACE_MS = 4000
+
+/** ¿Esta ronda es relámpago (con bomba en cruz)? */
+export const isCrossRound = (cfg: BatallaCfg, round: number) => cfg.crossEvery > 0 && round > 0 && round % cfg.crossEvery === 0
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0
@@ -398,10 +403,7 @@ function closeQuestion(g: Game, now: number) {
     const tb = teamBombs(g.cfg, right.length, present.length, g.carry[t])
     g.carry[t] = tb.carry
     let extra = tb.bombs - right.length
-    if (g.cfg.crossBomb && right.length && extra >= g.cfg.crossCost) {
-      g.cross.push(right[0].id)
-      extra -= g.cfg.crossCost
-    }
+    if (right.length && isCrossRound(g.cfg, g.round)) g.cross.push(right[0].id)
     // Las bombas extra (equipos chicos) van primero a los más rápidos.
     for (let i = 0; extra > 0; i++, extra--) g.bombs[right[i % right.length].id]++
   }
@@ -479,8 +481,11 @@ function resolveBombs(g: Game, now: number) {
   setPhase(g, 'resolve', now, resolveSeconds(evs.length))
 }
 
-/** Duración de la animación de explosiones en la laptop. */
-export const resolveSeconds = (n: number) => Math.min(6, Math.max(2.5, 1.6 + 0.55 * n))
+/**
+ * Duración de la animación de explosiones en la laptop: ~0,85 s por bomba para que se lea cada una,
+ * más ~2 s al final para el resumen de la ronda.
+ */
+export const resolveSeconds = (n: number) => Math.min(12, Math.max(4.5, 3.2 + 0.85 * n))
 
 export function computeResult(g: Game): Result {
   const score = { A: hitsOn(g.boards.B), B: hitsOn(g.boards.A) }
@@ -543,15 +548,18 @@ export function tick(g: Game, now: number): boolean {
   if (now >= g.deadline) return advance(g, now)
   if (g.phase === 'question') {
     const everyone = TEAMS.flatMap((t) => onlineOf(g, t, now))
-    if (everyone.length && everyone.every((p) => g.answers[p.id])) { closeQuestion(g, now); return true }
+    if (everyone.length && everyone.every((p) => g.answers[p.id]) && g.deadline > now + ALL_ANSWERED_GRACE_MS) {
+      g.deadline = now + ALL_ANSWERED_GRACE_MS
+      return bump(g)
+    }
   }
   if (g.phase === 'place') {
     const everyone = TEAMS.flatMap((t) => onlineOf(g, t, now))
     const placed = (p: Player) => g.boards[p.team].ships.some((s) => s.owner === p.id)
-    if (everyone.length && everyone.every(placed) && g.deadline > now + 3000) { g.deadline = now + 3000; return bump(g) }
+    if (everyone.length && everyone.every(placed) && g.deadline > now + ALL_PLACED_GRACE_MS) { g.deadline = now + ALL_PLACED_GRACE_MS; return bump(g) }
   }
-  if (g.phase === 'bomb' && allAimed(g, now) && g.deadline > now + ALL_DONE_GRACE_MS) {
-    g.deadline = now + ALL_DONE_GRACE_MS
+  if (g.phase === 'bomb' && allAimed(g, now) && g.deadline > now + ALL_AIMED_GRACE_MS) {
+    g.deadline = now + ALL_AIMED_GRACE_MS
     return bump(g)
   }
   return false
@@ -595,6 +603,10 @@ export interface Snap {
   rd: number
   mr: number
   sz: number
+  /** Esta ronda es relámpago (cruz ⚡). */
+  xr: 0 | 1
+  /** La próxima ronda es relámpago. */
+  xn: 0 | 1
   ps: SnapPlayer[]
   /** Barcos por datacenter: [dueño | '', nombre, ...celdas]. */
   sh: Record<TeamId, (string | number)[][]>
@@ -614,6 +626,7 @@ export function snapshot(g: Game, now: number): Snap {
     left: g.deadline === Infinity ? null : Math.max(0, g.deadline - now),
     gl: g.gameEnd === Infinity ? null : Math.max(0, g.gameEnd - now),
     rd: g.round, mr: g.cfg.maxRounds, sz: g.cfg.boardSize,
+    xr: isCrossRound(g.cfg, g.round) ? 1 : 0, xn: isCrossRound(g.cfg, g.round + 1) ? 1 : 0,
     ps: g.order.map((id) => {
       const p = g.players[id]
       return {

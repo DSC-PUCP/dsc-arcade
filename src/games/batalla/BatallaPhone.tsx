@@ -147,6 +147,7 @@ function PhoneBody({ snap, me, t, leftMs, send }: { snap: Snap; me: string; t: T
             <li>🖥️ Escondes tu servidor</li>
             <li>🧠 Aciertas → ganas bombas</li>
             <li>💣 Tumbas los servers rivales</li>
+            <li>⚡ Cada 3 rondas: cruz</li>
           </ul>
         </div>
       )
@@ -217,7 +218,7 @@ function Pregunta({ snap, send, answered, leftMs }: { snap: Snap; me: string; se
           </button>
         ))}
       </div>
-      <p className="center muted" style={{ margin: 0 }}>{done ? '¡Enviado! 🤞 Esperando a los demás…' : leftMs !== null && leftMs < 4000 ? '¡Apúrate! ⏰' : 'El más rápido gana bomba en cruz ⚡'}</p>
+      <p className="center muted" style={{ margin: 0 }}>{done ? '¡Enviado! 🤞 Esperando a los demás…' : leftMs !== null && leftMs < 4000 ? '¡Apúrate! ⏰' : snap.xr ? '⚡ Ronda relámpago: el más rápido tira en cruz' : '🧠 Acierta = bombas 💣'}</p>
     </div>
   )
 }
@@ -244,11 +245,12 @@ function Revelar({ snap, me }: { snap: Snap; me: string }) {
           <div className="bt-bombs-big">{Array.from({ length: mine.b }, (_, i) => <span key={i} className="pop" style={{ animationDelay: `${i * 0.08}s` }}>{cross && i === 0 ? '⚡' : '💣'}</span>)}</div>
           <h2>{mine.b === 1 ? '¡Tienes 1 bomba!' : `¡Tienes ${mine.b} bombas!`}</h2>
           {cross && <p className="pill sun">⚡ Fuiste el más rápido: tu 1ª bomba es en CRUZ</p>}
+          <p style={{ margin: 0 }}>🎯 Ya vas a apuntar</p>
         </div>
       ) : (
         <div className="card center bt-phone-card">
           <p style={{ margin: 0 }}>Era: <b>{snap.q?.opts[ok]}</b></p>
-          <p className="muted" style={{ margin: 0 }}>Esta ronda no tiras, pero ayuda a tu equipo a apuntar 👀</p>
+          <p className="muted" style={{ margin: 0 }}>Esta ronda no tiras 👀</p>
         </div>
       )}
     </div>
@@ -281,6 +283,7 @@ function Bombardear({ snap, me, t, send }: { snap: Snap; me: string; t: TeamId; 
           <h2>😅 Sin bombas: dile a tu equipo dónde tirar</h2>
         )}
         {isCross && <p className="pill sun" style={{ margin: '6px 0 0' }}>⚡ Tu primera mira es en CRUZ</p>}
+        {mine.b > 0 && <p className="muted" style={{ margin: '4px 0 0' }}>💡 Remata junto a un 💥</p>}
       </div>
       <div className="bt-target-label">Datacenter {EQUIPOS[enemy].emoji} {EQUIPOS[enemy].nombre}</div>
       <Tablero size={snap.sz} team={enemy} shots={snap.st[enemy]} ships={sunk} marks={marks} label="initials"

@@ -8,10 +8,13 @@ export const coord = (size: number, cell: number) => `${LETRAS[cell % size]}${Ma
 export const letra = (i: number) => LETRAS[i]
 export const iniciales = (name: string) => name.trim().slice(0, 2).toUpperCase()
 
-/** Momento (ms desde que empieza la resolución) en que cae la explosión i de n. */
+/**
+ * Momento (ms desde que empieza la resolución) en que cae la explosión i de n.
+ * Hasta ~0,95 s entre bombas para que se lea cada una; los últimos 2 s de la fase quedan para el resumen.
+ */
 export function eventTime(i: number, n: number) {
   const d = resolveSeconds(n) * 1000
-  return 450 + i * Math.min(560, (d - 1500) / Math.max(1, n))
+  return 700 + i * Math.min(950, (d - 3500) / Math.max(1, n))
 }
 
 /** Cuántas explosiones ya "cayeron" según el tiempo restante de la fase. */

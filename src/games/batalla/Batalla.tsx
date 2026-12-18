@@ -4,6 +4,7 @@ import { config } from '../../lib/config'
 import type { PrizeCtx } from '../../lib/prize'
 import { joinUrl, newRoomCode, openRoom, type RoomStatus } from '../../lib/realtime'
 import { sfx } from '../../lib/sfx'
+import { useStored } from '../../lib/storage'
 import { burst, party } from '../../lib/fx'
 import { emitBugle } from '../../lib/bugle/bus'
 import { Mascot } from '../../components/Mascot'
@@ -18,6 +19,7 @@ import { EQUIPOS, FINAL, FRASES, OPCIONES } from '../../data/batalla/textos'
 import { Tablero } from './Tablero'
 import { coord, iniciales, maskShots, mmss, shownEvents, withArms, type Mark } from './vista'
 import { son } from './sonidos'
+import { musicaBatalla } from './musica'
 import './batalla.css'
 
 const { enabled: _enabled, ...rest } = config.games.batalla
@@ -96,6 +98,18 @@ export function Batalla({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [ph, g, doStart, doSkip, doRematch])
 
+  // Música épica de fondo (tenue) durante la partida; más percusión mientras caen las bombas.
+  const [conMusica, setConMusica] = useStored<boolean>('batalla-musica', true)
+  const enPartida = ph !== 'lobby' && ph !== 'end'
+  useEffect(() => {
+    if (!conMusica || !enPartida) return
+    musicaBatalla.start()
+    return () => musicaBatalla.stop()
+  }, [conMusica, enPartida])
+  useEffect(() => {
+    musicaBatalla.setIntensa(ph === 'bomb' || ph === 'resolve')
+  }, [ph])
+
   // Sonidos por cambio de fase.
   const rd = snap.rd
   useEffect(() => {
@@ -113,7 +127,7 @@ export function Batalla({ onPrize }: { onPrize: (c: PrizeCtx) => void }) {
       ) : ph === 'end' ? (
         <Final snap={snap} onPrize={onPrize} onRematch={doRematch} />
       ) : (
-        <Partida snap={snap} onSkip={doSkip} onFinish={doFinish} />
+        <Partida snap={snap} onSkip={doSkip} onFinish={doFinish} conMusica={conMusica} onMusica={setConMusica} />
       )}
     </div>
   )
@@ -181,9 +195,10 @@ function Lobby(props: {
           })}
         </div>
         <div className="card bt-rules">
-          <div><b>1.</b> Cada uno esconde su <b>servidor 🖥️</b> en el datacenter de su equipo.</div>
-          <div><b>2.</b> Respondan la pregunta tech: <b>acertar = bombas 💣</b>. El más rápido tira en <b>cruz ⚡</b>.</div>
-          <div><b>3.</b> Bombardeen el datacenter rival. ¡Gana quien tumbe todos sus servers!</div>
+          <div>📱 <b>Escanea el QR</b> y esconde tu <b>servidor 🖥️</b>.</div>
+          <div>🧠 <b>Acierta</b> la pregunta = <b>bombas 💣</b> para tu equipo.</div>
+          <div>🎯 <b>Bombardea</b> el datacenter rival. ¡Tumba todos sus servers!</div>
+          <div>⚡ Cada {CFG.crossEvery} rondas: el más rápido tira en <b>cruz</b>.</div>
         </div>
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn big sun" disabled={!props.canGo} onClick={props.onStart}>▶ Empezar</button>
@@ -225,7 +240,9 @@ function useResolveAnim(snap: Snap) {
   const fresh = new Set(last ? last.cells.map((c) => c.cell) : [])
   const shake: Record<TeamId, number> = { A: resolving ? golpes(snap, shown, 'A') : 0, B: resolving ? golpes(snap, shown, 'B') : 0 }
   const frase = last ? fraseDe(last, snap.rd, shown) : ''
-  return { shown, last, shots, fresh, shake, frase }
+  // Tras la última explosión, los ~2 s finales muestran el resumen de la ronda.
+  const cierre = resolving && snap.left !== null && snap.left <= 2000
+  return { shown, last, shots, fresh, shake, frase, cierre }
 }
 
 /** Pitido en los últimos 3 s de la colocación, la pregunta y el bombardeo (solo si el conteo llegó normal hasta 4). */
@@ -240,7 +257,7 @@ function useCuentaRegresiva(ph: Snap['ph'], rd: number, secs: number | null) {
   }, [ph, rd, secs])
 }
 
-function Partida({ snap, onSkip, onFinish }: { snap: Snap; onSkip: () => void; onFinish: () => void }) {
+function Partida({ snap, onSkip, onFinish, conMusica, onMusica }: { snap: Snap; onSkip: () => void; onFinish: () => void; conMusica: boolean; onMusica: (m: boolean) => void }) {
   const anim = useResolveAnim(snap)
   const byId = useMemo(() => Object.fromEntries(snap.ps.map((p) => [p.i, p])), [snap.ps])
   const score = { A: anim.shots.B.split('x').length - 1, B: anim.shots.A.split('x').length - 1 }
@@ -264,12 +281,15 @@ function Partida({ snap, onSkip, onFinish }: { snap: Snap; onSkip: () => void; o
           <span className="pill coral bt-off" title={off.map((p) => p.n).join(', ')}>📵 {off.length === 1 ? `${off[0].n} sin señal` : `${off.length} sin señal`}</span>
         )}
         <span className="spacer" />
+        <button className="icon-btn" title={conMusica ? 'Apagar música' : 'Prender música'} aria-label={conMusica ? 'Apagar música' : 'Prender música'} aria-pressed={conMusica}
+          onClick={(e) => { e.currentTarget.blur(); onMusica(!conMusica) }}>{conMusica ? '🎵' : '🔕'}</button>
         <button className="btn sm white" onClick={onSkip} title="Enter">⏭ Saltar</button>
         <button className="btn sm coral" onClick={onFinish}>🏁 Terminar</button>
       </div>
       <div className="bt-arena">
         <EquipoPanel t="A" snap={snap} shots={anim.shots.A} fresh={anim.last && anim.last.team === 'B' ? anim.fresh : undefined} shake={anim.shake.A} byId={byId} />
         <div className="bt-center">
+          <Pasos ph={snap.ph} />
           {total && snap.ph !== 'reveal' && <TimerBar left={left} total={total} />}
           <Centro snap={snap} anim={anim} byId={byId} />
         </div>
@@ -331,7 +351,7 @@ function Centro({ snap, anim, byId }: { snap: Snap; anim: ReturnType<typeof useR
       <div className="center bt-msg pop">
         <div className="bt-big-emoji wiggle">🖥️</div>
         <h2>¡Escondan su servidor!</h2>
-        <p>Desde el celular, toquen dónde ponerlo en el datacenter de su equipo.</p>
+        <p className="bt-hacer">📱 Tócalo en tu celular</p>
         <span className="pill lime">{placed}/{snap.ps.length} listos</span>
       </div>
     )
@@ -342,6 +362,7 @@ function Centro({ snap, anim, byId }: { snap: Snap; anim: ReturnType<typeof useR
     const answered = snap.ps.filter((p) => p.a).length
     return (
       <div className="bt-question" key={snap.q.id}>
+        {snap.xr === 1 && <span className="banner bt-relampago wiggle">⚡ RONDA RELÁMPAGO: el más rápido tira en cruz</span>}
         <span className="pill lilac">{snap.q.tema}</span>
         <h2 className="pop">{snap.q.text}</h2>
         <div className="bt-opts">
@@ -351,7 +372,9 @@ function Centro({ snap, anim, byId }: { snap: Snap; anim: ReturnType<typeof useR
             </div>
           ))}
         </div>
-        {reveal ? <RevealInfo snap={snap} /> : <span className="pill">✔️ {answered}/{snap.ps.length} respondieron</span>}
+        {reveal ? <RevealInfo snap={snap} /> : (
+          <p className="bt-hacer">📱 Responde en tu celular <span className="pill">✔️ {answered}/{snap.ps.length}</span></p>
+        )}
       </div>
     )
   }
@@ -362,7 +385,8 @@ function Centro({ snap, anim, byId }: { snap: Snap; anim: ReturnType<typeof useR
       <div className="center bt-msg">
         <div className="bt-big-emoji bounce">💣</div>
         <h2 className="pop">¡A BOMBARDEAR!</h2>
-        <p>Toquen en el celular las celdas del datacenter rival.</p>
+        <p className="bt-hacer">📱 Toca celdas del datacenter rival</p>
+        <p className="muted bt-tip">💡 Remata junto a un 💥</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           {TEAMS.map((t) => (
             <span key={t} className={`bt-chip ${t}`}>{EQUIPOS[t].emoji} 🎯 {aimed(t)}/{bombs(t)}</span>
@@ -374,6 +398,7 @@ function Centro({ snap, anim, byId }: { snap: Snap; anim: ReturnType<typeof useR
   if (snap.ph === 'resolve') {
     const e = anim.last
     if (!e) return <div className="center bt-msg"><div className="bt-big-emoji bounce">📡</div><h2>¡Ahí van las bombas!</h2></div>
+    if (anim.shown === snap.ev.length && anim.cierre) return <FinRonda snap={snap} />
     const hit = e.cells.some((c) => c.hit)
     const who = byId[e.by]?.n ?? '??'
     const cells = e.cells.map((c) => coord(snap.sz, c.cell))
@@ -395,13 +420,55 @@ function Centro({ snap, anim, byId }: { snap: Snap; anim: ReturnType<typeof useR
 
 function RevealInfo({ snap }: { snap: Snap }) {
   const ok = snap.q!.ok
-  const total = snap.ps.reduce((n, p) => n + p.b, 0)
   const fast = snap.cross.map((id) => snap.ps.find((p) => p.i === id)).filter(Boolean) as SnapPlayer[]
   const right = snap.ps.filter((p) => p.ch === ok).length
+  if (!right) return <span className="banner bad bt-reveal-banner pop">{FRASES.nadie}</span>
   return (
     <div className="col" style={{ alignItems: 'center', gap: 8 }}>
-      <span className={`banner ${right ? 'ok' : 'bad'} bt-reveal-banner pop`}>{right ? `✅ ${right} acertaron · 💣 ${total} bombas` : FRASES.nadie}</span>
+      <div className="row bt-reveal-teams">
+        {TEAMS.map((t) => {
+          const ps = snap.ps.filter((p) => p.t === t)
+          const bien = ps.filter((p) => p.ch === ok).length
+          const bombas = ps.reduce((n, p) => n + p.b, 0)
+          return <span key={t} className={`bt-chip ${t} pop`}>{EQUIPOS[t].emoji} ✅ {bien}/{ps.length} → 💣 {bombas}</span>
+        })}
+      </div>
       {fast.map((p) => <span key={p.i} className={`bt-chip ${p.t} pop`}>⚡ {p.n}: ¡bomba en cruz!</span>)}
+      <p className="bt-hacer">🎯 Ahora: ¡a apuntar!</p>
+    </div>
+  )
+}
+
+/** Resumen corto al terminar de caer las bombas de la ronda. */
+function FinRonda({ snap }: { snap: Snap }) {
+  const celdas = (t: TeamId) => snap.ev.filter((e) => e.team === t).reduce((n, e) => n + e.cells.filter((c) => c.hit).length, 0)
+  const ultima = snap.rd >= snap.mr
+  return (
+    <div className="center bt-msg pop">
+      <h2>Fin de la ronda {snap.rd}</h2>
+      <div className="row" style={{ justifyContent: 'center' }}>
+        {TEAMS.map((t) => <span key={t} className={`bt-chip ${t}`}>{EQUIPOS[t].emoji} +{celdas(t)} 💥</span>)}
+      </div>
+      {!ultima && <p className="bt-hacer">{snap.xn ? '⚡ Se viene ronda relámpago' : '🧠 Prepárense: otra pregunta'}</p>}
+    </div>
+  )
+}
+
+const PASOS: { ph: Snap['ph']; emoji: string; txt: string }[] = [
+  { ph: 'question', emoji: '🧠', txt: 'Pregunta' },
+  { ph: 'reveal', emoji: '💣', txt: 'Bombas' },
+  { ph: 'bomb', emoji: '🎯', txt: 'Apunten' },
+  { ph: 'resolve', emoji: '💥', txt: 'Explosiones' },
+]
+
+/** En qué parte de la ronda estamos: el paso actual con texto, los demás solo con su emoji. */
+function Pasos({ ph }: { ph: Snap['ph'] }) {
+  if (ph === 'place') return <div className="bt-pasos"><span className="on">🖥️ Escondan su servidor</span></div>
+  return (
+    <div className="bt-pasos">
+      {PASOS.map((p, i) => (
+        <span key={p.ph} className={p.ph === ph ? 'on' : ''} title={p.txt}>{i + 1}. {p.emoji}{p.ph === ph && ` ${p.txt}`}</span>
+      ))}
     </div>
   )
 }

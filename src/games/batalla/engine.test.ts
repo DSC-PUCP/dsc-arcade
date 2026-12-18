@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   advance, aim, answer, canStart, computeResult, createGame, crossCells, finish, finishPlacement, fleetDown, join, kickPlayer, movePlayer,
-  place, removePlayer, seen, shipCells, snapshot, start, teamBombs, teamOf, tick, toLobby, ONLINE_MS, LOBBY_DROP_MS,
+  place, removePlayer, seen, shipCells, snapshot, start, teamBombs, teamOf, tick, toLobby, isCrossRound, ONLINE_MS, LOBBY_DROP_MS,
+  ALL_AIMED_GRACE_MS, ALL_ANSWERED_GRACE_MS, ALL_PLACED_GRACE_MS,
   type BatallaCfg, type Game, type Pregunta, type TeamId,
 } from './engine.ts'
 import { CFG_SIM, resumir, simulate } from './simulador.ts'
@@ -11,6 +12,8 @@ import { PREGUNTAS } from '../../data/batalla/preguntas.ts'
 import { EQUIPOS, FRASES, FINAL } from '../../data/batalla/textos.ts'
 
 const CFG: BatallaCfg = { ...CFG_SIM }
+/** Para probar la cruz sin jugar 3 rondas: todas las rondas son relámpago. */
+const CFG_CRUZ: BatallaCfg = { ...CFG, crossEvery: 1 }
 const BANK: Pregunta[] = Array.from({ length: 10 }, (_, i) => ({ id: `q${i}`, q: `¿${i}?`, opts: ['ok', 'b', 'c', 'd'], tema: 't' }))
 
 /** Partida con a + b jugadores ya en la colocación. ids: a0.., b0.. */
@@ -107,8 +110,8 @@ test('la colocación termina antes si todos colocaron', () => {
   place(g, 'a0', 0, 'h')
   place(g, 'b0', 0, 'h')
   assert.ok(tick(g, 1100))
-  assert.ok(g.deadline <= 1100 + 3000)
-  tick(g, 4200)
+  assert.ok(g.deadline <= 1100 + ALL_PLACED_GRACE_MS)
+  tick(g, 1100 + ALL_PLACED_GRACE_MS + 100)
   assert.equal(g.phase, 'question')
 })
 
@@ -124,9 +127,12 @@ test('pregunta: una respuesta por jugador, cierra cuando todos respondieron y no
   keepAlive(g, 2400)
   assert.ok(!tick(g, 2400))
   answer(g, 'b1', 1, 3, 2500)
-  tick(g, 2500)
+  assert.ok(tick(g, 2500))
+  assert.equal(g.phase, 'question', 'todos respondieron: queda un respiro para verlo')
+  assert.ok(g.deadline <= 2500 + ALL_ANSWERED_GRACE_MS)
+  tick(g, 2500 + ALL_ANSWERED_GRACE_MS)
   assert.equal(g.phase, 'reveal')
-  assert.equal(typeof snapshot(g, 2500).q!.ok, 'number')
+  assert.equal(typeof snapshot(g, 2500 + ALL_ANSWERED_GRACE_MS).q!.ok, 'number')
 })
 
 test('un desconectado no bloquea la pregunta ni el bombardeo', () => {
@@ -136,35 +142,54 @@ test('un desconectado no bloquea la pregunta ni el bombardeo', () => {
   seen(g, 'a0', t); seen(g, 'b0', t) // a1 se fue
   answer(g, 'a0', 1, g.q!.ok, t); answer(g, 'b0', 1, g.q!.ok, t)
   tick(g, t)
+  tick(g, t + ALL_ANSWERED_GRACE_MS)
   assert.equal(g.phase, 'reveal')
   advance(g, t)
   assert.equal(g.phase, 'bomb')
   const b = g.bombs
   for (const id of Object.keys(b)) for (let k = 0, c = 0; k < b[id]; c++) if (aim(g, id, 1, c + (id === 'b0' ? 0 : 18), t)) k++
   assert.ok(tick(g, t + 10))
-  assert.ok(g.deadline <= t + 10 + 1200, 'todos apuntaron: se acorta')
+  assert.ok(g.deadline <= t + 10 + ALL_AIMED_GRACE_MS, 'todos apuntaron: se acorta')
 })
 
 test('bombas: proporcionales al acierto del equipo, con fracción guardada y mínimo 1 por acierto', () => {
   assert.deepEqual(teamBombs(CFG, 0, 4, 0), { bombs: 0, carry: 0 })
-  assert.deepEqual(teamBombs(CFG, 4, 4, 0), { bombs: 6, carry: 0 })
-  assert.deepEqual(teamBombs(CFG, 1, 1, 0), { bombs: 6, carry: 0 })
-  const r = teamBombs(CFG, 1, 4, 0)
+  assert.deepEqual(teamBombs(CFG, 4, 4, 0), { bombs: CFG.bombsPerRound, carry: 0 })
+  assert.deepEqual(teamBombs(CFG, 1, 1, 0), { bombs: CFG.bombsPerRound, carry: 0 })
+  const r = teamBombs({ ...CFG, bombsPerRound: 6 }, 1, 4, 0)
   assert.equal(r.bombs, 1)
   assert.equal(r.carry, 0.5)
-  assert.equal(teamBombs(CFG, 1, 4, r.carry).bombs, 2, 'la fracción guardada se cobra después')
+  assert.equal(teamBombs({ ...CFG, bombsPerRound: 6 }, 1, 4, r.carry).bombs, 2, 'la fracción guardada se cobra después')
   assert.ok(teamBombs({ ...CFG, bombsPerRound: 1 }, 3, 3, 0).bombs >= 3, 'cada acierto tiene su bomba')
 })
 
+test('cruz: solo en las rondas relámpago (cada crossEvery rondas)', () => {
+  assert.equal(CFG.crossEvery, 3)
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].filter((r) => isCrossRound(CFG, r)), [3, 6])
+  assert.ok(!isCrossRound({ ...CFG, crossEvery: 0 }, 3), '0 = sin cruz')
+  const g = setup(2, 2)
+  let t = toBomb(g, { a0: true, a1: true, b0: true, b1: true }, 2000)
+  assert.deepEqual(g.cross, [], 'ronda 1: sin cruz')
+  advance(g, t); advance(g, (t += 5000)) // resolución → ronda 2
+  t = toBomb(g, { a0: true, a1: true, b0: true, b1: true }, t)
+  assert.deepEqual(g.cross, [], 'ronda 2: sin cruz')
+  advance(g, t); advance(g, (t += 5000))
+  assert.equal(g.round, 3)
+  assert.equal(snapshot(g, t).xr, 1, 'el celular sabe que es ronda relámpago')
+  toBomb(g, { a1: true, a0: true, b0: false, b1: true }, t)
+  assert.deepEqual(g.cross.sort(), ['a1', 'b1'], 'ronda 3: el más rápido de cada equipo que acertó')
+})
+
 test('bombas: el más rápido de cada equipo recibe la cruz y las extra van primero a los rápidos', () => {
-  const g = setup(4, 1)
+  const g = setup(4, 1, { ...CFG_CRUZ, bombsPerRound: 6 })
   toBomb(g, { a2: true, a0: true, a1: true, a3: false, b0: true }, 2000)
-  // A: 3 aciertos de 4 → 4,5 bombas → 4 (+0,5 guardado); 1 extra paga la cruz de a2 (el más rápido).
+  // A: 3 aciertos de 4 → 4,5 bombas → 4 (+0,5 guardado); la cruz es para a2 (el más rápido) y la extra también.
   assert.deepEqual(g.cross.sort(), ['a2', 'b0'])
-  assert.equal(g.bombs.a2 + g.bombs.a0 + g.bombs.a1, 3)
+  assert.equal(g.bombs.a2 + g.bombs.a0 + g.bombs.a1, 4)
+  assert.equal(g.bombs.a2, 2)
   assert.equal(g.bombs.a3, undefined)
-  // B: 1 de 1 → 6 bombas: 1 extra paga la cruz, quedan 5 disparos para b0.
-  assert.equal(g.bombs.b0, 5)
+  // B: 1 de 1 → 6 bombas para b0 (la primera, en cruz).
+  assert.equal(g.bombs.b0, 6)
   assert.equal(g.carry.A, 0.5)
 })
 
@@ -187,7 +212,7 @@ test('apuntar: valida derecho, rango, celdas ya disparadas y miras de compañero
 })
 
 test('disparos: agua, tocado, hundido con nombre y bomba en cruz', () => {
-  const g = setup(1, 1)
+  const g = setup(1, 1, CFG_CRUZ)
   place(g, 'a0', 0, 'h')
   place(g, 'b0', 14, 'h') // celdas 14 y 15
   const t = toBomb(g, { a0: true, b0: false }, 2000)
@@ -316,7 +341,7 @@ test('simulación: equipos desiguales siguen siendo razonablemente justos', () =
   assert.ok(fuerte.ganaA >= 65, `saber más debe pesar: ${fuerte.ganaA}%`)
 })
 
-test('simulación: la partida dura menos de 4 minutos desde la colocación', () => {
+test('simulación: la partida cabe en el reloj global desde la colocación', () => {
   for (let s = 1; s <= 30; s++) assert.ok(simulate({ a: 4, b: 4, accA: 0.5, accB: 0.5, smart: 0.3, seed: s }).ms <= CFG.gameSeconds * 1000 + 30000)
 })
 

@@ -11,7 +11,7 @@
 //   HEADED=1    abre el navegador visible.
 //
 // Recorre una partida completa: lobby (⇄ mover, ✕ quitar, Enter), colocación (uno no coloca), preguntas con aciertos y
-// fallos, bombardeo con cruz ⚡, animación de resolución (máscara, sacudida), un celular que recarga, uno que pierde la
+// fallos, ronda relámpago con cruz ⚡ (R3), música 🎵/🔕, animación de resolución (máscara, sacudida), un celular que recarga, uno que pierde la
 // señal (📵 en la laptop), uno que entra tarde y adopta un servidor bot, final por flota hundida, 🔁 Revancha y una
 // segunda partida cortada con 🏁 que termina en 🎡. Sale con código 1 si hubo errores de consola, pageerror o un paso falló.
 import { createRequire } from 'node:module'
@@ -35,7 +35,7 @@ const errors = []
 const fails = []
 const check = (ok, msg) => { if (ok) log('  ✓', msg); else { fails.push(msg); log('  ✗', msg) } }
 
-const browser = await chromium.launch({ ...(CHANNEL ? { channel: CHANNEL } : {}), headless: !process.env.HEADED })
+const browser = await chromium.launch({ ...(CHANNEL ? { channel: CHANNEL } : {}), headless: !process.env.HEADED, args: ['--autoplay-policy=no-user-gesture-required'] })
 const ctx = await browser.newContext()
 const watch = (p, name) => {
   p.on('pageerror', (e) => errors.push(`${name} pageerror: ${e.message}`))
@@ -75,6 +75,12 @@ async function run() {
   laptopRef.page = laptop
   await laptop.setViewportSize({ width: 1280, height: 800 })
   watch(laptop, 'laptop')
+  // Cuenta osciladores creados: la música crea varios por segundo; los efectos, unos pocos.
+  await laptop.addInitScript(() => {
+    window.__osc = 0
+    const orig = AudioContext.prototype.createOscillator
+    AudioContext.prototype.createOscillator = function () { window.__osc++; return orig.call(this) }
+  })
   await laptop.goto(`${BASE}/?rt=local`)
   await laptop.getByText('Batalla de Equipos').first().click()
   await laptop.waitForSelector('.bt-code b')
@@ -167,6 +173,17 @@ async function run() {
   await laptop.keyboard.press('Enter')
   let s = await waitPhase('place')
   log('colocación')
+  {
+    const oscIn = async (ms) => { const a = await laptop.evaluate(() => window.__osc); await sleep(ms); return (await laptop.evaluate(() => window.__osc)) - a }
+    const on = await oscIn(1500)
+    check(on >= 10, `la música suena en la partida (${on} osciladores en 1,5 s)`)
+    await front(laptop)
+    await laptop.click('button[aria-label="Apagar música"]')
+    await sleep(300)
+    const off = await oscIn(1500)
+    check(off <= 2, `🔕 apaga la música (${off} osciladores en 1,5 s)`)
+    await laptop.click('button[aria-label="Prender música"]')
+  }
   check(s.ps.length === 5, `5 jugadores en la partida (${s.ps.map((p) => `${p.n}:${p.t}`).join(' ')})`)
 
   // ---------- Colocación ----------
@@ -244,7 +261,7 @@ async function run() {
   async function watchResolve(r, phoneName) {
     const before = await laptopHits()
     await front(laptop)
-    await waitPhase('resolve', 15000)
+    await waitPhase('resolve', 25000)
     await laptop.waitForSelector('text=Ahí van las bombas', { timeout: 400 }).catch(() => null)
     const atStart = await laptopHits()
     check(atStart === before, `R${r}: al empezar la resolución los disparos nuevos siguen ocultos (${before} → ${atStart})`)
@@ -266,12 +283,21 @@ async function run() {
     const hitsComing = cur.ev.some((e) => e.cells.some((c) => c.hit))
     if (hitsComing) check(jolt, `R${r}: el tablero golpeado se sacude`)
     check(fresh && banner, `R${r}: las explosiones caen en secuencia con su cartel`)
-    await laptop.waitForFunction(() => window.__bt?.ph !== 'resolve', null, { timeout: 10000, polling: 50 })
+    // Fin de ronda: resumen en los últimos 2 s de la resolución.
+    if (cur.ph === 'resolve') {
+      const fin = await laptop.waitForSelector('.bt-msg h2:has-text("Fin de la ronda")', { timeout: 20000 }).then(() => true).catch(() => false)
+      const endNow = (await snap()).ph === 'end'
+      if (!endNow) check(fin, `R${r}: aparece el resumen de fin de ronda`)
+      if (fin && r <= 2) await shot(laptop, `r${r}-resolucion-d-fin-de-ronda`)
+    }
+    await laptop.waitForFunction(() => window.__bt?.ph !== 'resolve', null, { timeout: 20000, polling: 50 })
     const after = await laptopHits()
     if (hitsComing && (await snap()).ph !== 'end') check(after > before, `R${r}: al terminar se ven los impactos nuevos (${before} → ${after})`)
   }
 
   let late = false
+  let relampagoShot = false
+  let crossSeen = false
   for (let r = 1; r <= 7; r++) {
     s = await snap()
     if (s.ph === 'end') break
@@ -292,8 +318,8 @@ async function run() {
       await sleep(300)
       await shot(laptop, 'r1-pregunta-b-respondiendo')
       await shot(phones.get('Ana'), 'r1-cel-Ana-respondio')
-      // Eli no responde: se espera el reloj (12 s). Captura cerca del final.
-      await laptop.waitForFunction(() => window.__bt?.ph === 'question' && window.__bt.left < 2600, null, { timeout: 15000, polling: 100 })
+      // Eli no responde: se espera el reloj (15 s). Captura cerca del final.
+      await laptop.waitForFunction(() => window.__bt?.ph === 'question' && window.__bt.left < 2600, null, { timeout: 20000, polling: 100 })
       await sleep(400)
       await shot(laptop, 'r1-pregunta-c-ultimos-segundos')
     } else if (r === 2) {
@@ -323,36 +349,44 @@ async function run() {
       await answerOn('Dani', true)
       await shot(tp, 'r2-cel-Tardon-respondio')
       // La pregunta cierra sola cuando Eli pasa a desconectado (8 s sin señal).
-      await waitPhase('reveal', 15000)
+      await waitPhase('reveal', 20000)
       await laptop.waitForSelector('.bt-off', { timeout: 3000 }).catch(() => null)
       check((await laptop.locator('.bt-off', { hasText: 'Eli' }).count()) === 1, 'la laptop marca a Eli sin señal 📵')
       await shot(laptop, 'r2-revelacion-eli-sin-senal')
       await phones.get('Eli').evaluate(() => { BroadcastChannel.prototype.postMessage = window.__pm })
     } else {
+      if (s.xr) {
+        check(await laptop.locator('.bt-relampago').count() === 1, `R${s.rd}: la laptop anuncia la ronda relámpago ⚡`)
+        if (!relampagoShot) { await shot(laptop, `r${r}-pregunta-relampago`); await shot(phones.get('Ana'), `r${r}-cel-Ana-relampago`); relampagoShot = true }
+      }
       // Rondas siguientes: Claro acierta todo, Oscuro falla.
       for (const [n, p] of phones) if (p && n !== 'Troll') await answerOn(n, ['Ana', 'Caro', 'Tardón'].includes(n)).catch(() => {})
     }
 
     // ---------- Revelación ----------
     s = await snap()
-    if (s.ph === 'question') s = await waitPhase('reveal', 15000)
+    if (s.ph === 'question') s = await waitPhase('reveal', 20000)
+    const crossName = s.cross.map((id) => s.ps.find((p) => p.i === id)?.n)
+    log('  cruz para', crossName.join(', ') || 'nadie', '· bombas', s.ps.map((p) => `${p.n}:${p.b}`).join(' '))
+    if (s.xr) {
+      crossSeen = true
+      check(crossName.includes('Ana'), `R${s.rd} relámpago: la más rápida de Claro (Ana) recibe la bomba en cruz ⚡`)
+    } else check(crossName.length === 0, `R${s.rd}: sin cruz fuera de las rondas relámpago`)
     if (r === 1) {
-      await laptop.waitForSelector('.bt-reveal-banner')
+      await laptop.waitForSelector('.bt-reveal-teams')
       await sleep(500)
       await shot(laptop, 'r1-revelacion')
       await checkLaptopFits('revelación')
-      const crossName = s.cross.map((id) => s.ps.find((p) => p.i === id)?.n)
-      log('  cruz para', crossName.join(', ') || 'nadie', '· bombas', s.ps.map((p) => `${p.n}:${p.b}`).join(' '))
-      check(crossName.includes('Ana'), 'la más rápida del equipo (Ana) recibe la bomba en cruz ⚡')
       await shot(phones.get('Ana'), 'r1-cel-Ana-revelacion')
       await shot(phones.get('Dani'), 'r1-cel-Dani-fallo')
       await shot(phones.get('Eli'), 'r1-cel-Eli-sin-respuesta')
     }
 
     // ---------- Bombardeo ----------
-    s = await waitPhase('bomb', 10000)
+    s = await waitPhase('bomb', 15000)
     await laptop.waitForSelector('.bt-msg h2:has-text("BOMBARDEAR")')
-    const planA = r === 1 ? { Ana: 'ship', Caro: 'mix' } : { Ana: 'ship', Caro: 'ship', Tardón: 'ship' }
+    // En la R2 Claro tira al agua para que la partida llegue a la ronda relámpago (R3).
+    const planA = r === 1 ? { Ana: 'ship', Caro: 'mix' } : r === 2 ? { Ana: 'water', Caro: 'water', Tardón: 'water' } : { Ana: 'ship', Caro: 'ship', Tardón: 'ship' }
     const planB = r === 1 ? { Beto: 'ship' } : { Beto: 'water', Dani: 'water', Eli: 'water' }
     if (r === 1) {
       await shot(phones.get('Eli'), 'r1-cel-Eli-sin-bombas')
@@ -379,6 +413,7 @@ async function run() {
     if (s.ph === 'end') break
   }
   check(late, 'hubo un jugador que entró tarde')
+  check(crossSeen, 'hubo una ronda relámpago con bomba en cruz')
 
   // ---------- Final ----------
   s = await waitPhase('end', 60000)

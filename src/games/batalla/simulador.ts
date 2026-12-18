@@ -3,8 +3,8 @@ import { aim, answer, createGame, join, mulberry32, rival, seen, start, teamOf, 
 
 // Igual que games.batalla en src/config/arcade.json: si cambias uno, cambia el otro.
 export const CFG_SIM: BatallaCfg = {
-  minPerTeam: 1, maxPerTeam: 4, placeSeconds: 20, questionSeconds: 12, revealSeconds: 3, bombSeconds: 10,
-  maxRounds: 7, gameSeconds: 240, bombsPerRound: 6, fleet: 4, boardSize: 6, shipLength: 2, crossBomb: true, crossCost: 1,
+  minPerTeam: 1, maxPerTeam: 4, placeSeconds: 30, questionSeconds: 15, revealSeconds: 6, bombSeconds: 14,
+  maxRounds: 7, gameSeconds: 300, bombsPerRound: 7, fleet: 4, boardSize: 6, shipLength: 2, crossEvery: 3,
 }
 
 export interface SimOpts {
