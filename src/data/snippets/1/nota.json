@@ -1,0 +1,9 @@
+// why: La nota supera el máximo permitido, que es 20.
+
+{
+  "curso": "Redes",
+  "nota_minima": 0,
+  "nota_maxima": 20,
+  "notas": { "ana": 18, "luis": 15, "rosa": 9 },
+  "mejor_nota": 25  @@
+}

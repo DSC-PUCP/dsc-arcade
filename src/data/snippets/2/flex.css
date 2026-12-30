@@ -1,0 +1,9 @@
+/* why: justify-content y gap no funcionan con display: block. Debe ser display: flex. */
+
+/* centrar los enlaces del menú en una fila */
+.menu {
+  display: block;  @@
+  justify-content: center;
+  gap: 16px;
+  padding: 12px;
+}

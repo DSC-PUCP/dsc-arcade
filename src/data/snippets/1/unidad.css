@@ -1,0 +1,7 @@
+/* why: Falta la unidad: debe ser 20px (o rem, em...). */
+
+p {
+  color: black;
+  font-size: 20;  @@
+  line-height: 1.5;
+}

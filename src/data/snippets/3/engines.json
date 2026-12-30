@@ -1,0 +1,8 @@
+// why: El operador está al revés: debe ser ">=20".
+
+{
+  "name": "mi-app",
+  "version": "1.0.0",
+  "engines": { "node": "=>20" },  @@
+  "dependencies": { "react": "^19.0.0" }
+}

@@ -1,0 +1,8 @@
+// why: Un decimal necesita dígitos después del punto: 18.0 o 18.
+
+{
+  "alumno": "Ana",
+  "parcial": 15.5,
+  "final": 18.,  @@
+  "retirado": false
+}

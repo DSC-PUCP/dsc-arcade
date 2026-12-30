@@ -1,0 +1,9 @@
+/* why: z-index no afecta a un elemento static. Debe ser relative, absolute, fixed o sticky. */
+
+/* el aviso debe quedar encima de todo */
+.aviso {
+  position: static;  @@
+  z-index: 999;
+  top: 0;
+  background: gold;
+}

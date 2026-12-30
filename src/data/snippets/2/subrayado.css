@@ -1,0 +1,8 @@
+/* why: underline pone la línea. Para quitarla se usa none. */
+
+/* enlaces sin subrayado */
+.menu a {
+  color: navy;
+  text-decoration: underline;  @@
+  font-weight: bold;
+}

@@ -1,0 +1,10 @@
+# why: El servicio se llama db, no base: depends_on debe usar el mismo nombre.
+
+services:
+  db:
+    image: postgres
+  web:
+    image: mi-web
+    depends_on:
+      - base  @@
+    ports: ["3000:3000"]

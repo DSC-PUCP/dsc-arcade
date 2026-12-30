@@ -1,0 +1,8 @@
+# why: > une las líneas en una sola. Para conservar los saltos y correr 2 comandos se usa |.
+
+# ejecutar los dos comandos, uno por línea
+nombre: build
+script: >  @@
+  npm install
+  npm run build
+sistema: linux

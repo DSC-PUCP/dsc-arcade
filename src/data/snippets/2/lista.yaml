@@ -1,0 +1,6 @@
+# why: Falta la coma: sin ella "main dev" es un solo texto.
+
+# ejecutar en las ramas main y dev
+ramas: [main dev]  @@
+sistemas: [linux, windows]
+activo: true

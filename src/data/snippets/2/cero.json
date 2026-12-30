@@ -1,0 +1,8 @@
+// why: Un número en JSON no puede empezar con 0. Como es un código, va como texto: "0051".
+
+{
+  "pais": "Perú",
+  "codigo": 0051,  @@
+  "moneda": "PEN",
+  "poblacion": 34000000
+}

@@ -1,0 +1,9 @@
+/* why: margin separa por fuera. El espacio interior se da con padding. */
+
+/* más espacio entre el texto y el borde */
+.boton {
+  border: 2px solid black;
+  background: gold;
+  margin: 16px;  @@
+  cursor: pointer;
+}

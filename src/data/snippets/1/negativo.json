@@ -1,0 +1,8 @@
+// why: Una edad no puede ser negativa.
+
+{
+  "nombre": "Pedro",
+  "edad": -19,  @@
+  "temperatura": -2,
+  "ciudad": "Puno"
+}

@@ -1,0 +1,8 @@
+// why: 3 × 10 es 30, no 13.
+
+{
+  "producto": "Cuaderno",
+  "cantidad": 3,
+  "precio_unitario": 10,
+  "total": 13  @@
+}

@@ -1,0 +1,6 @@
+# why: Un ! al inicio es una etiqueta de tipo en YAML. Va entre comillas: "!ayuda".
+
+bot: bugle
+prefijo: "!"
+comando: !ayuda  @@
+activo: true

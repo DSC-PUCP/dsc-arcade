@@ -1,0 +1,10 @@
+// why: En tsconfig strict es un booleano: true, sin comillas.
+
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "strict": "true",  @@
+    "noEmit": true
+  },
+  "include": ["src"]
+}

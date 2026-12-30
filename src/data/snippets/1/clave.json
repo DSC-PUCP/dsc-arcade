@@ -1,0 +1,8 @@
+// why: La clave cambia: en las demás es "nombre", no "name".
+
+[
+  { "nombre": "Mouse", "precio": 50 },
+  { "nombre": "Teclado", "precio": 80 },
+  { "name": "Monitor", "precio": 600 },  @@
+  { "nombre": "Cable", "precio": 15 }
+]

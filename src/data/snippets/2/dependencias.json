@@ -1,0 +1,8 @@
+// why: dependencies es un objeto con versiones: { "react": "^19.0.0" }, no una lista.
+
+{
+  "name": "mi-app",
+  "version": "1.0.0",
+  "scripts": { "dev": "vite" },
+  "dependencies": ["react", "react-dom"]  @@
+}

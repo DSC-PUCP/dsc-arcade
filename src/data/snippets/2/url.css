@@ -1,0 +1,8 @@
+/* why: La ruta de la imagen va dentro de url("fondo.png"). */
+
+.portada {
+  height: 400px;
+  background-size: cover;
+  background-image: "fondo.png";  @@
+  background-position: center;
+}

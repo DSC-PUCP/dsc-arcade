@@ -1,0 +1,6 @@
+# why: Un # después de un espacio inicia un comentario: queda solo "Aula". Va entre comillas.
+
+evento: Taller de Git
+color: "#ff6b6b"
+lugar: Aula #3  @@
+cupos: 30

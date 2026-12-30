@@ -1,0 +1,8 @@
+/* why: Un color hexadecimal tiene 3, 4, 6 u 8 dígitos. Este tiene 5. */
+
+.alerta {
+  color: #fff;
+  background: #ff330;  @@
+  border: 1px solid #cc2200;
+  padding: 8px;
+}

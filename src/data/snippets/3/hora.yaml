@@ -1,0 +1,6 @@
+# why: En YAML 1.1, 22:30 sin comillas se lee en base 60: 1350. Debe ser "22:30".
+
+evento: Hackathon
+dia: viernes
+cierre: 22:30  @@
+cupos: 100

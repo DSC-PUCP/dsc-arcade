@@ -1,0 +1,8 @@
+/* why: lowercase pone todo en minúsculas. Para mayúsculas es uppercase. */
+
+/* menú en MAYÚSCULAS */
+.menu a {
+  color: white;
+  text-transform: lowercase;  @@
+  font-weight: bold;
+}

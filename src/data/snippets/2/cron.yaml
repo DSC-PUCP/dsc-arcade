@@ -1,0 +1,7 @@
+# why: El orden es minuto, hora: así corre a las 00:08. Debe ser "0 8 * * *".
+
+# todos los días a las 8:00 am
+nombre: respaldo
+cron: "8 0 * * *"  @@
+comando: npm run backup
+activo: true

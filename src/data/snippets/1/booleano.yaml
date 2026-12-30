@@ -1,0 +1,6 @@
+# why: "false" entre comillas es un texto, no un booleano. Va sin comillas.
+
+sonido: true
+musica: false
+vibracion: "false"  @@
+notificaciones: true

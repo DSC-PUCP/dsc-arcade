@@ -1,0 +1,6 @@
+# why: Un texto que contiene ": " debe ir entre comillas.
+
+nivel: error
+codigo: 404
+mensaje: Error: página no encontrada  @@
+reintentar: false

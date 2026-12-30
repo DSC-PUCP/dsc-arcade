@@ -1,0 +1,10 @@
+/* why: Al 100% ocupa todo el ancho. Para la mitad es 50%. */
+
+/* cada columna ocupa la mitad */
+.contenedor {
+  display: flex;
+}
+.columna {
+  flex: none;
+  width: 100%;  @@
+}

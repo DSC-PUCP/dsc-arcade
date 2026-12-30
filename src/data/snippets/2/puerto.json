@@ -1,0 +1,8 @@
+// why: Los puertos llegan hasta 65535: 80800 no existe.
+
+{
+  "host": "localhost",
+  "puerto": 80800,  @@
+  "https": false,
+  "timeout_ms": 90000
+}

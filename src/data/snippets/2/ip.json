@@ -1,0 +1,8 @@
+// why: Cada parte de una IP va de 0 a 255: 300 no es válido.
+
+{
+  "red": "aula",
+  "router": "192.168.1.1",
+  "impresora": "192.168.1.300",  @@
+  "mascara": "255.255.255.0"
+}

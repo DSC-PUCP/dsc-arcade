@@ -1,0 +1,6 @@
+# why: Null sin comillas es un valor vacío, no un apellido. Debe ser "Null".
+
+# Jennifer se apellida Null
+nombre: Jennifer
+apellido: Null  @@
+edad: 30

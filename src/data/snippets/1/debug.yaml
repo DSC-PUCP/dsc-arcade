@@ -1,0 +1,7 @@
+# why: En producción el modo debug debe estar apagado: false.
+
+# configuración de PRODUCCIÓN
+app: tienda
+https: true
+debug: true  @@
+region: lima

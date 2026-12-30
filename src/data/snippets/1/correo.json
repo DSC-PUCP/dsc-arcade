@@ -1,0 +1,8 @@
+// why: Al correo le falta la @.
+
+{
+  "nombre": "Ana",
+  "correo": "ana.example.com",  @@
+  "telefono": "+51 900 000 000",
+  "ciudad": "Lima"
+}

@@ -1,0 +1,9 @@
+/* why: Un elemento inline ignora width y height. Debe ser inline-block o block. */
+
+/* etiqueta de 120 x 40 */
+.etiqueta {
+  display: inline;  @@
+  width: 120px;
+  height: 40px;
+  background: gold;
+}

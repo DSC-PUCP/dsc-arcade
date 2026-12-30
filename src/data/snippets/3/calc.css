@@ -1,0 +1,8 @@
+/* why: Dentro de calc() el signo menos necesita espacios: calc(100% - 40px). */
+
+.panel {
+  display: grid;
+  gap: calc(8px * 2);
+  width: calc(100%-40px);  @@
+  height: calc(50vh + 20px);
+}

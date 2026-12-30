@@ -1,0 +1,8 @@
+<!-- why: maxlength no funciona con type="number". Usa type="text" con inputmode="numeric". -->
+
+<!-- el DNI tiene 8 dígitos como máximo -->
+<form action="/registro" method="post">
+  <input name="nombre" type="text" maxlength="40">
+  <input name="dni" type="number" maxlength="8">  @@
+  <button type="submit">Enviar</button>
+</form>

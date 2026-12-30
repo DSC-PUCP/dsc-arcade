@@ -1,0 +1,8 @@
+// why: Hay 3 miembros en la lista, no 5.
+
+{
+  "equipo": "Los Bugs",
+  "miembros": ["Ana", "Luis", "Rosa"],
+  "cantidad_miembros": 5,  @@
+  "activo": true
+}

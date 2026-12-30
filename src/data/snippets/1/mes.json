@@ -1,0 +1,8 @@
+// why: No existe el mes 13.
+
+{
+  "evento": "Hackathon",
+  "dia": 14,
+  "mes": 13,  @@
+  "anio": 2027
+}

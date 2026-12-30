@@ -1,0 +1,9 @@
+# why: Sábado no está entre lunes y viernes.
+
+# atención de lunes a viernes
+dias:
+  - lunes
+  - martes
+  - sabado  @@
+  - jueves
+  - viernes

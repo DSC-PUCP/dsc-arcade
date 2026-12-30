@@ -1,0 +1,8 @@
+// why: La latitud va de -90 a 90: no puede ser -120.
+
+{
+  "lugar": "Lima",
+  "latitud": -120.05,  @@
+  "longitud": -77.04,
+  "altitud": 154
+}

@@ -1,0 +1,8 @@
+/* why: 5% apenas redondea las esquinas. Para un círculo es 50%. */
+
+/* foto de perfil en círculo */
+.foto {
+  width: 120px;
+  height: 120px;
+  border-radius: 5%;  @@
+}

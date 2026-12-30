@@ -1,0 +1,8 @@
+/* why: right alinea a la derecha. Para centrar se usa center. */
+
+/* título centrado */
+.titulo {
+  font-size: 32px;
+  text-align: right;  @@
+  color: navy;
+}

@@ -1,0 +1,8 @@
+// why: JSON no permite el signo + en un número. Va sin él: 5.
+
+{
+  "ciudad": "Puno",
+  "minima": -3,
+  "maxima": +5,  @@
+  "lluvia": false
+}

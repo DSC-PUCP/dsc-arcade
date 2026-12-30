@@ -1,0 +1,5 @@
+# why: En YAML no van comas al final: el valor queda como "Ana," con la coma incluida.
+
+nombre: Ana,  @@
+edad: 20
+ciudad: Lima

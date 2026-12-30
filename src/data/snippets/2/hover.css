@@ -1,0 +1,9 @@
+/* why: Con ese espacio apunta a los hijos del botón. Debe ir pegado: .boton:hover */
+
+.boton {
+  background: gold;
+  cursor: pointer;
+}
+.boton :hover {  @@
+  background: orange;
+}

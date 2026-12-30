@@ -1,0 +1,9 @@
+# why: En Docker Compose va host:contenedor. Debe ser "8080:80".
+
+# abrir en localhost:8080; nginx escucha en el 80
+services:
+  web:
+    image: nginx
+    ports:
+      - "80:8080"  @@
+    restart: always

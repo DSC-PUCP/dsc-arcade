@@ -1,0 +1,6 @@
+# why: Los puertos llegan hasta 65535: 80800 no existe.
+
+app: tienda
+host: localhost
+puerto: 80800  @@
+timeout: 90000

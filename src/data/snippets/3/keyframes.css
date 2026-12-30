@@ -1,0 +1,8 @@
+/* why: La animación se llama "rebote", no "rebota": el nombre no coincide con @keyframes. */
+
+@keyframes rebote {
+  from { transform: translateY(0); }
+  to { transform: translateY(-20px); }
+}
+.globo { animation: rebote 3s infinite; }
+.pelota { animation: rebota 1s infinite; }  @@
