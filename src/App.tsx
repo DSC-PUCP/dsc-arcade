@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { config, type GameId } from './lib/config'
 import type { PrizeCtx } from './lib/prize'
 import { isMuted, setMuted, sfx } from './lib/sfx'
@@ -6,7 +6,6 @@ import { Mascot } from './components/Mascot'
 import { Community } from './components/Community'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Ruleta } from './games/Ruleta'
-import { DebugChallenge } from './games/DebugChallenge'
 import { Speedrun } from './games/Speedrun'
 import { LogoGuess } from './games/LogoGuess'
 import { TruthOrHallucination } from './games/TruthOrHallucination'
@@ -18,6 +17,9 @@ import { Attract } from './components/Attract'
 import { PHOTOS } from './lib/gallery'
 import { BugleControls, BugleDebug, BugleStage } from './components/BugleLive'
 import { setGame } from './lib/bugle/orchestrator'
+
+// Aparte del bundle principal: trae highlight.js, que los demás juegos y los celulares no usan
+const DebugChallenge = lazy(() => import('./games/DebugChallenge').then((m) => ({ default: m.DebugChallenge })))
 
 type Screen = 'hub' | 'ruleta' | 'galeria' | GameId
 
@@ -139,7 +141,7 @@ export default function App() {
           </>
         )}
         {screen === 'ruleta' && <Ruleta ctx={prizeCtx} />}
-        {screen === 'debug' && <DebugChallenge onPrize={toPrize} />}
+        {screen === 'debug' && <Suspense fallback={<p className="center">Cargando…</p>}><DebugChallenge onPrize={toPrize} /></Suspense>}
         {screen === 'speedrun' && <Speedrun onPrize={toPrize} />}
         {screen === 'logos' && <LogoGuess onPrize={toPrize} />}
         {screen === 'truth' && <TruthOrHallucination onPrize={toPrize} />}

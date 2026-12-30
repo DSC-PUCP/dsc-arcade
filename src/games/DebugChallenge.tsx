@@ -268,7 +268,7 @@ export function DebugChallenge({ onPrize }: { onPrize: (c: PrizeCtx) => void }) 
               </button>
             </div>
             <div className={outcome && outcome !== 'ok' ? 'shake' : ''}>
-              <CodeView lines={snippet.lines} title={`${snippet.lang} · ¿Dónde está el bug?`} marks={marks} onPick={phase === 'play' ? (n) => finish(n === snippet.bug ? 'ok' : 'wrong', n) : undefined} />
+              <CodeView lines={snippet.lines} language={snippet.ext} title={`${snippet.lang} · ¿Dónde está el bug?`} marks={marks} onPick={phase === 'play' ? (n) => finish(n === snippet.bug ? 'ok' : 'wrong', n) : undefined} />
             </div>
             {phase === 'reveal' && outcome && (
               <div className="row pop" style={{ flexWrap: 'nowrap', alignItems: 'center' }}>

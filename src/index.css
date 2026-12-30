@@ -134,7 +134,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .code .line.correct { background: var(--lime); animation: pop-in 0.4s; }
 .code .line.wrong { background: var(--coral); animation: shake 0.45s; }
 .code .line.answer { background: var(--lime); outline: 3px dashed var(--ink); outline-offset: -3px; }
-.kw { color: #7c3aed; font-weight: 700; } .str { color: #0f8a43; } .num { color: #d9480f; } .com { color: #8a8aa8; font-style: italic; }
+.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type, .hljs-meta, .hljs-name, .hljs-selector-tag, .hljs-section { color: #7c3aed; font-weight: 700; }
+.hljs-string, .hljs-regexp, .hljs-addition { color: #0f8a43; }
+.hljs-number, .hljs-deletion { color: #d9480f; }
+.hljs-comment { color: #8a8aa8; font-style: italic; }
+.hljs-subst { color: var(--ink); }
 
 /* ---------- Overlay / modal ---------- */
 .overlay { position: fixed; inset: 0; background: rgba(43, 38, 112, 0.35); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 24px; }
