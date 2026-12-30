@@ -127,7 +127,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .code .head i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
 .code .line { display: flex; align-items: stretch; cursor: pointer; transition: background 0.1s, transform 0.1s; }
 .code .line .n { width: 56px; text-align: right; padding: 3px 14px 3px 0; opacity: 0.45; user-select: none; flex-shrink: 0; }
-.code .line pre { margin: 0; padding: 3px 16px 3px 4px; white-space: pre; font: inherit; flex: 1; }
+.code .line pre { margin: 0; padding: 3px 16px 3px 4px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; flex: 1; min-width: 0; }
 .code.clickable .line:hover { background: var(--mint); }
 .code.clickable .line:hover .n { opacity: 1; font-weight: 800; }
 .code .line.hint { background: rgba(185, 179, 255, 0.35); }
