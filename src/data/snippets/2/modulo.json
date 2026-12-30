@@ -1,0 +1,8 @@
+// why: En package.json el valor correcto es "module", en singular.
+
+{
+  "name": "mi-app",
+  "version": "1.0.0",
+  "type": "modules",  @@
+  "scripts": { "test": "node --test" }
+}

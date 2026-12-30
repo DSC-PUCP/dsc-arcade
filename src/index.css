@@ -36,7 +36,7 @@ h1, h2, h3 { font-family: var(--f-display); font-weight: 800; margin: 0; letter-
 button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- Background slashes ---------- */
-.slashes { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.slashes { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
 .slashes span {
   position: absolute; top: -20%; width: 46px; height: 140%;
   background: var(--lime); opacity: 0.35; transform: rotate(22deg);
@@ -127,14 +127,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .code .head i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
 .code .line { display: flex; align-items: stretch; cursor: pointer; transition: background 0.1s, transform 0.1s; }
 .code .line .n { width: 56px; text-align: right; padding: 3px 14px 3px 0; opacity: 0.45; user-select: none; flex-shrink: 0; }
-.code .line pre { margin: 0; padding: 3px 16px 3px 4px; white-space: pre; font: inherit; flex: 1; }
+.code .line pre { margin: 0; padding: 3px 16px 3px 4px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; flex: 1; min-width: 0; }
 .code.clickable .line:hover { background: var(--mint); }
 .code.clickable .line:hover .n { opacity: 1; font-weight: 800; }
 .code .line.hint { background: rgba(185, 179, 255, 0.35); }
 .code .line.correct { background: var(--lime); animation: pop-in 0.4s; }
 .code .line.wrong { background: var(--coral); animation: shake 0.45s; }
 .code .line.answer { background: var(--lime); outline: 3px dashed var(--ink); outline-offset: -3px; }
-.kw { color: #7c3aed; font-weight: 700; } .str { color: #0f8a43; } .num { color: #d9480f; } .com { color: #8a8aa8; font-style: italic; }
+.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type, .hljs-meta, .hljs-name, .hljs-selector-tag, .hljs-section { color: #7c3aed; font-weight: 700; }
+.hljs-string, .hljs-regexp, .hljs-addition { color: #0f8a43; }
+.hljs-number, .hljs-deletion { color: #d9480f; }
+.hljs-comment { color: #8a8aa8; font-style: italic; }
+.hljs-subst { color: var(--ink); }
 
 /* ---------- Overlay / modal ---------- */
 .overlay { position: fixed; inset: 0; background: rgba(43, 38, 112, 0.35); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 24px; }

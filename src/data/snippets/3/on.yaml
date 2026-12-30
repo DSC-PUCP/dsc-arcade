@@ -1,0 +1,6 @@
+# why: En YAML 1.1, on sin comillas se lee como true. Para el texto debe ser "on".
+
+# textos que muestra cada botón
+guardar: Guardar
+encender: on  @@
+salir: Salir

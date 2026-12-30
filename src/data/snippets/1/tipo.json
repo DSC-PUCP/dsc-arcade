@@ -1,0 +1,8 @@
+// why: La edad va como número, igual que las demás, no como texto.
+
+[
+  { "nombre": "Ana", "edad": 20 },
+  { "nombre": "Luis", "edad": 22 },
+  { "nombre": "Rosa", "edad": "21" },  @@
+  { "nombre": "Pedro", "edad": 19 }
+]

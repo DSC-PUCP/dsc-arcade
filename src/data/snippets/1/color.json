@@ -1,0 +1,8 @@
+// why: Un color hexadecimal solo usa 0-9 y A-F: la G no existe.
+
+{
+  "fondo": "#FFFFFF",
+  "texto": "#1A1A2E",
+  "borde": "#GG0044",  @@
+  "enlace": "#0066CC"
+}

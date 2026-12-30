@@ -1,0 +1,8 @@
+/* why: Texto blanco sobre fondo blanco: no se lee. Debe ser un color oscuro. */
+
+.tarjeta {
+  background: white;
+  padding: 16px;
+  color: white;  @@
+  border-radius: 8px;
+}

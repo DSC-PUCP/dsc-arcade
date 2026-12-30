@@ -1,0 +1,8 @@
+/* why: 8px es diminuto para un título grande. Debería ser, por ejemplo, 48px. */
+
+/* título bien grande */
+.titulo {
+  color: black;
+  font-size: 8px;  @@
+  font-weight: bold;
+}

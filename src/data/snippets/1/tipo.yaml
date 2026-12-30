@@ -1,0 +1,7 @@
+# why: La edad va como número, igual que las demás, no como texto.
+
+edades:
+  ana: 20
+  luis: 22
+  rosa: "21"  @@
+  pedro: 19

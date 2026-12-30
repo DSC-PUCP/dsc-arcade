@@ -1,0 +1,10 @@
+// why: En tsconfig include es una lista: ["src"].
+
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "strict": true
+  },
+  "include": "src",  @@
+  "exclude": ["dist"]
+}

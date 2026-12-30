@@ -1,0 +1,8 @@
+// why: En JSON un decimal necesita el cero adelante: 0.5.
+
+{
+  "x": 10.25,
+  "y": -3,
+  "opacidad": .5,  @@
+  "escala": 1e3
+}

@@ -1,0 +1,9 @@
+<!-- why: Con get la contraseña queda visible en la URL. Debe ser method="post". -->
+
+<form action="/login" method="get">  @@
+  <label for="user">Usuario</label>
+  <input id="user" name="user" type="text">
+  <label for="pass">Contraseña</label>
+  <input id="pass" name="pass" type="password">
+  <button type="submit">Entrar</button>
+</form>

@@ -1,0 +1,10 @@
+/* why: Las variables CSS se leen con los dos guiones: var(--marca). */
+
+:root {
+  --marca: rebeccapurple;
+  --espacio: 16px;
+}
+.boton {
+  padding: var(--espacio);
+  background: var(marca);  @@
+}

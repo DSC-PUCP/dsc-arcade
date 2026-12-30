@@ -1,0 +1,6 @@
+# why: Un valor no puede empezar con %. Va entre comillas: "%20".
+
+producto: Teclado
+precio: 80
+descuento: %20  @@
+stock: 5

@@ -1,0 +1,6 @@
+# why: Un valor no puede empezar con @: es un carácter reservado. Va entre comillas: "@ana".
+
+nombre: Ana
+correo: ana@example.com
+usuario: @ana  @@
+seguidores: 120

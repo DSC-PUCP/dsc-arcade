@@ -1,0 +1,9 @@
+/* why: Falta la unidad de tiempo: 0.3s. */
+
+.boton {
+  background: gold;
+  transition: background 0.3;  @@
+}
+.boton:hover {
+  background: orange;
+}

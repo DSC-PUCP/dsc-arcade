@@ -1,0 +1,10 @@
+<!-- why: El script corre antes de que exista el botón. Falta defer (o moverlo al final del body). -->
+
+<head>
+  <title>Contador</title>
+  <!-- app.js usa document.querySelector("#sumar") -->
+  <script src="app.js"></script>  @@
+</head>
+<body>
+  <button id="sumar">+1</button>
+</body>

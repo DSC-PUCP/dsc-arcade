@@ -1,0 +1,10 @@
+/* why: max-width aplica en pantallas chicas. Para las grandes se usa min-width: 1024px. */
+
+/* celular: 1 columna. Pantalla grande: 3 columnas */
+.galeria {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (max-width: 1024px) {  @@
+  .galeria { grid-template-columns: 1fr 1fr 1fr; }
+}

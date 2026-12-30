@@ -1,0 +1,8 @@
+/* why: tarjeta es una clase: se selecciona con punto (.tarjeta). El # es para ids. */
+
+/* <div class="tarjeta">Hola</div> */
+
+#tarjeta {  @@
+  padding: 16px;
+  border: 1px solid gray;
+}

@@ -1,0 +1,8 @@
+/* why: color cambia el texto. Para el fondo se usa background. */
+
+/* botón con fondo dorado */
+.boton {
+  padding: 12px;
+  color: gold;  @@
+  border: 2px solid black;
+}

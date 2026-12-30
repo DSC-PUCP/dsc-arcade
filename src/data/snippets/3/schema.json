@@ -1,0 +1,10 @@
+// why: En JSON Schema el tipo se llama "integer", no "int".
+
+{
+  "type": "object",
+  "properties": {
+    "nombre": { "type": "string" },
+    "edad": { "type": "int" },  @@
+    "activo": { "type": "boolean" }
+  }
+}

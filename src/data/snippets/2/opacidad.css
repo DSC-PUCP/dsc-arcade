@@ -1,0 +1,8 @@
+/* why: opacity va de 0 a 1: con 50 queda totalmente opaco. Debe ser 0.5. */
+
+/* imagen medio transparente */
+.fondo {
+  width: 100%;
+  opacity: 50;  @@
+  border-radius: 8px;
+}

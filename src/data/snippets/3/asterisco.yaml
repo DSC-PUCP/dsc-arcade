@@ -1,0 +1,7 @@
+# why: Un * al inicio es un alias de YAML. El patrón va entre comillas: "*.log".
+
+ignorar:
+  - node_modules
+  - dist
+  - *.log  @@
+  - .env

@@ -1,0 +1,9 @@
+/* why: Con content-box el padding y el borde se suman: mide 344px. Debe ser border-box. */
+
+/* debe medir 300px en total */
+.tarjeta {
+  box-sizing: content-box;  @@
+  width: 300px;
+  padding: 20px;
+  border: 2px solid black;
+}

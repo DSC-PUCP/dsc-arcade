@@ -1,0 +1,6 @@
+# why: Entre comillas dobles, \ es un escape. Usa comillas simples: 'C:\Juegos'.
+
+usuario: ana
+carpeta: "C:\Juegos"  @@
+respaldo: 'D:\Copias'
+limite: 512

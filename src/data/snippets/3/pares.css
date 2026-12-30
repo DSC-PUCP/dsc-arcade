@@ -1,0 +1,9 @@
+/* why: odd son las impares. Para las pares se usa nth-child(even). */
+
+/* pintar las filas pares: 2, 4, 6... */
+tr {
+  background: white;
+}
+tr:nth-child(odd) {  @@
+  background: lightgray;
+}

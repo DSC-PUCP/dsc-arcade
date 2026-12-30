@@ -1,0 +1,8 @@
+// why: Es tan grande que JavaScript lo redondea al leerlo. Un id así va como texto.
+
+{
+  "usuario": "ana",
+  "id": 12345678901234567890,  @@
+  "seguidores": 1500,
+  "verificado": true
+}

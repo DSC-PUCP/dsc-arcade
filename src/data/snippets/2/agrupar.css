@@ -1,0 +1,7 @@
+/* why: Falta la coma: h1 h2 busca un h2 dentro de un h1. Debe ser h1, h2. */
+
+/* todos los h1 y todos los h2 en azul */
+h1 h2 {  @@
+  color: blue;
+  margin-bottom: 8px;
+}

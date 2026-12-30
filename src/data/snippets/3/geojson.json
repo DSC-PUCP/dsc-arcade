@@ -1,0 +1,10 @@
+// why: GeoJSON va [longitud, latitud]: Lima es [-77.04, -12.05]. Así cae en la Antártida.
+
+{
+  "type": "Feature",
+  "properties": { "ciudad": "Lima" },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [-12.05, -77.04]  @@
+  }
+}

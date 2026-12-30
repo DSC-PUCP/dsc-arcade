@@ -1,0 +1,10 @@
+# why: El job se llama pruebas, no test: needs debe usar el mismo nombre.
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps: [{ run: npm test }]
+  deploy:
+    needs: test  @@
+    runs-on: ubuntu-latest
+    steps: [{ run: npm run deploy }]

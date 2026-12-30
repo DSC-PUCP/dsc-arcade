@@ -1,0 +1,8 @@
+# why: En YAML 1.1, NO se lee como false (el famoso "problema de Noruega"). Debe ser "NO".
+
+# códigos de país
+paises:
+  - PE
+  - CL
+  - NO  @@
+  - MX

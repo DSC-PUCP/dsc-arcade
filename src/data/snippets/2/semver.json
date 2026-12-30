@@ -1,0 +1,8 @@
+// why: En package.json la versión lleva tres números: "1.0.0".
+
+{
+  "name": "mi-app",
+  "version": "1.0",  @@
+  "private": true,
+  "dependencies": { "react": "^19.0.0" }
+}

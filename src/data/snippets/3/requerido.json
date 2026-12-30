@@ -1,0 +1,10 @@
+// why: En JSON Schema required es una lista: ["nombre"].
+
+{
+  "type": "object",
+  "properties": {
+    "nombre": { "type": "string" },
+    "edad": { "type": "integer" }
+  },
+  "required": "nombre"  @@
+}

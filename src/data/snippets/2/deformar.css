@@ -1,0 +1,8 @@
+/* why: fill estira la imagen. Para recortarla sin deformar se usa cover. */
+
+/* que la foto no se deforme */
+.foto {
+  width: 300px;
+  height: 200px;
+  object-fit: fill;  @@
+}

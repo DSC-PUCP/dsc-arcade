@@ -1,0 +1,8 @@
+/* why: rotate necesita una unidad de ángulo: rotate(45deg). */
+
+.icono {
+  width: 48px;
+  height: 48px;
+  transform: rotate(45);  @@
+  transform-origin: center;
+}

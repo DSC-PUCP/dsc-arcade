@@ -1,0 +1,8 @@
+// why: La barra invertida es especial en JSON: hay que duplicarla, "C:\\Juegos".
+
+{
+  "usuario": "ana",
+  "web": "https://example.com/ana",
+  "carpeta": "C:\Juegos",  @@
+  "tamano": 512
+}

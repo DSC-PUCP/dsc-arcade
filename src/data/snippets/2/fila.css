@@ -1,0 +1,8 @@
+/* why: column los apila de arriba a abajo. Para una fila se usa row. */
+
+/* botones uno al lado del otro */
+.acciones {
+  display: flex;
+  flex-direction: column;  @@
+  gap: 12px;
+}

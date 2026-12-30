@@ -1,0 +1,6 @@
+# why: En YAML 1.1, un número que empieza con 0 es octal: 0123 se lee como 83. Va entre comillas.
+
+alumno: Ana
+ciclo: 5
+codigo: 0123  @@
+becado: true

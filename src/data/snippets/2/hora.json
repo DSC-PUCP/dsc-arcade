@@ -1,0 +1,8 @@
+// why: Las horas van de 00 a 23: 25:30 no existe.
+
+{
+  "evento": "Hackathon",
+  "apertura": "09:00",
+  "almuerzo": "13:30",
+  "cierre": "25:30"  @@
+}

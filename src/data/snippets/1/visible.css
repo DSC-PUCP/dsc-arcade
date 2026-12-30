@@ -1,0 +1,8 @@
+/* why: display: none oculta el aviso. Para mostrarlo se usa display: block. */
+
+/* mostrar el aviso */
+.aviso.activo {
+  background: gold;
+  display: none;  @@
+  padding: 12px;
+}
