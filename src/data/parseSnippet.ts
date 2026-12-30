@@ -7,7 +7,8 @@ export interface Snippet {
   level: 1 | 2 | 3
   why: string
   lines: string[]
-  bug: number
+  /** Líneas correctas: casi siempre una, o varias si el bug se puede señalar en cualquiera. */
+  bugs: number[]
 }
 
 /** Convierte un archivo `<nivel>/<nombre>.<ext>` en snippet. El formato está en debugSnippets.ts. */
@@ -18,7 +19,7 @@ export function parseSnippet(path: string, raw: string): Snippet {
   const why = header.match(/^\W+ why: (.+?)(?: \*\/| -->)?$/m)?.[1]
   const marked = code.join('\n\n').split('\n')
   const bugs = marked.flatMap((l, i) => (l.trimEnd().endsWith('@@') ? [i + 1] : []))
-  if (!id || !lang || !why || bugs.length !== 1) throw new Error(`Snippet inválido: ${path} (revisa carpeta, extensión, "why:" y que haya un solo @@)`)
+  if (!id || !lang || !why || !bugs.length) throw new Error(`Snippet inválido: ${path} (revisa carpeta, extensión, "why:" y que haya al menos un @@)`)
   return {
     id,
     ext,
@@ -26,6 +27,6 @@ export function parseSnippet(path: string, raw: string): Snippet {
     level: Number(level) as Snippet['level'],
     why,
     lines: marked.map((l) => l.replace(/\s*@@\s*$/, '')),
-    bug: bugs[0],
+    bugs,
   }
 }

@@ -91,7 +91,7 @@ export function DebugChallenge({ onPrize }: { onPrize: (c: PrizeCtx) => void }) 
   function takeHint() {
     if (!snippet || !currentPlayer || currentPlayer.hints <= 0 || hintUsed) return
     const n = snippet.lines.length
-    const startLine = Math.max(1, Math.min(n - 2, snippet.bug - Math.floor(Math.random() * 3)))
+    const startLine = Math.max(1, Math.min(n - 2, snippet.bugs[0] - Math.floor(Math.random() * 3)))
     const m: typeof marks = {}
     for (let i = startLine; i < startLine + 3 && i <= n; i++) m[i] = 'hint'
     setMarks(m)
@@ -104,15 +104,16 @@ export function DebugChallenge({ onPrize }: { onPrize: (c: PrizeCtx) => void }) 
     if (phase !== 'play' || !snippet) return
     const took = (performance.now() - turnStart.current) / 1000
     setOutcome(o)
+    const answer: typeof marks = Object.fromEntries(snippet.bugs.map((n) => [n, o === 'ok' ? 'correct' : 'answer']))
     setResults((r) => ({ ...r, [current]: o === 'ok' }))
     if (o === 'ok') {
-      setMarks({ [snippet.bug]: 'correct' })
+      setMarks(answer)
       setPlayers((ps) => ps.map((p) => (p.name === current ? { ...p, time: p.time + took, hits: p.hits + 1 } : p)))
       sfx.ok()
       burst(true)
       emitBugle({ type: 'bug_chapado', jugador: current, segundos: Math.round(took * 10) / 10 })
     } else {
-      setMarks(picked ? { [picked]: 'wrong', [snippet.bug]: 'answer' } : { [snippet.bug]: 'answer' })
+      setMarks(picked ? { ...answer, [picked]: 'wrong' } : answer)
       sfx.error()
       emitBugle({ type: 'bug_fallado', jugador: current, motivo: o === 'timeout' ? 'tiempo' : 'equivocado' })
     }
@@ -268,7 +269,7 @@ export function DebugChallenge({ onPrize }: { onPrize: (c: PrizeCtx) => void }) 
               </button>
             </div>
             <div className={outcome && outcome !== 'ok' ? 'shake' : ''}>
-              <CodeView lines={snippet.lines} language={snippet.ext} title={`${snippet.lang} · ¿Dónde está el bug?`} marks={marks} onPick={phase === 'play' ? (n) => finish(n === snippet.bug ? 'ok' : 'wrong', n) : undefined} />
+              <CodeView lines={snippet.lines} language={snippet.ext} title={`${snippet.lang} · ¿Dónde está el bug?`} marks={marks} onPick={phase === 'play' ? (n) => finish(snippet.bugs.includes(n) ? 'ok' : 'wrong', n) : undefined} />
             </div>
             {phase === 'reveal' && outcome && (
               <div className="row pop" style={{ flexWrap: 'nowrap', alignItems: 'center' }}>
@@ -277,7 +278,7 @@ export function DebugChallenge({ onPrize }: { onPrize: (c: PrizeCtx) => void }) 
                   <span className={`banner ${outcome === 'ok' ? 'ok' : 'bad'}`} style={{ alignSelf: 'flex-start', fontSize: 40 }}>
                     {outcome === 'ok' ? '¡Bug chapado! 🎯' : outcome === 'timeout' ? '¡Se acabó el tiempo, causa! ⏰' : 'Uy, ese bug se escapó 🙈'}
                   </span>
-                  <span style={{ fontSize: 20 }}><b>Línea {snippet.bug}:</b> {snippet.why}</span>
+                  <span style={{ fontSize: 20 }}><b>Línea {snippet.bugs.join(' o ')}:</b> {snippet.why}</span>
                 </div>
                 <button className="btn big" onClick={next} autoFocus>Siguiente ➜</button>
               </div>

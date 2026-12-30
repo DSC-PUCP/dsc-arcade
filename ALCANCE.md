@@ -39,7 +39,7 @@ DSC Arcade es una aplicación web única y reutilizable para los stands de DSC P
    - **1 pista por participante** por partida (resalta la zona aproximada del bug). Cantidad de pistas configurable en JSON.
    - Quien falla queda eliminado al cerrar la ronda (si **todos** fallan en una ronda, nadie sale). Gana el último en pie → giro de ruleta.
    - Si tras **4 rondas** (configurable) quedan varios, gana el de **menor tiempo acumulado** en respuestas correctas.
-   - Dificultad progresiva por tiempo de partida: **muy fácil** (0–3 min) → **fácil** (3–5 min) → **medio** (5+ min). Lenguajes mezclados (Python, JavaScript, Java, C).
+   - Dificultad progresiva por tiempo de partida: **muy fácil** (0–3 min) → **fácil** (3–5 min) → **medio** (5+ min). Por nivel, 15 snippets de C++, TypeScript y Python, y 10 de cada uno de los demás (Java, C#, Go, Rust, Kotlin, SQL, CSS, HTML, JSON, YAML).
 4. **Tech Speedrun — Mecanografía de código** (individual)
    - Escribir un código absurdo y gracioso (variables chistosas, programa tonto que se revela al final).
    - El encargado elige el texto (mismo texto para todos o variar) o deja que sea aleatorio.
@@ -83,7 +83,7 @@ DSC Arcade es una aplicación web única y reutilizable para los stands de DSC P
 
 | Juego | Cantidad |
 |-------|----------|
-| Debug Challenge | ~30 snippets (3 niveles) |
+| Debug Challenge | 435 snippets (3 niveles) |
 | Speedrun | 6 textos |
 | Adivina el Logo | ~30 logos |
 | Verdadero o Alucinación | ~24 afirmaciones |

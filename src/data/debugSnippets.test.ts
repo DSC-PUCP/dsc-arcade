@@ -15,7 +15,7 @@ test('todos los snippets son válidos, con ids únicos y los tres niveles cubier
 
 test('acepta saltos de línea de Windows y líneas vacías en el código', () => {
   const s = parseSnippet('./snippets/2/x.py', '# why: porque sí\r\n\r\na = 1\r\n\r\nb = a  @@\r\n')
-  assert.deepEqual(s, { id: 'x.py', ext: 'py', lang: 'Python', level: 2, why: 'porque sí', lines: ['a = 1', '', 'b = a'], bug: 3 })
+  assert.deepEqual(s, { id: 'x.py', ext: 'py', lang: 'Python', level: 2, why: 'porque sí', lines: ['a = 1', '', 'b = a'], bugs: [3] })
 })
 
 test('acepta otros lenguajes con su propia sintaxis de comentario', () => {
@@ -32,7 +32,7 @@ test('acepta otros lenguajes con su propia sintaxis de comentario', () => {
   assert.throws(() => parse('x.noexiste', '// why: porque sí'))
 })
 
-test('rechaza un snippet sin bug marcado o con dos', () => {
+test('acepta varias líneas correctas y rechaza un snippet sin bug marcado', () => {
   assert.throws(() => parseSnippet('1/x.js', '// why: x\n\nlet a'))
-  assert.throws(() => parseSnippet('1/x.js', '// why: x\n\nlet a  @@\nlet b  @@'))
+  assert.deepEqual(parseSnippet('1/x.js', '// why: x\n\nlet a  @@\nlet b\nlet c  @@').bugs, [1, 3])
 })
