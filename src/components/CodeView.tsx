@@ -10,7 +10,9 @@ interface Props {
 }
 
 export function CodeView({ lines, language, title, onPick, marks = {} }: Props) {
-  const html = useMemo(() => highlightLines(lines.join('\n'), language), [lines, language])
+  // Tabs a espacios: así la sangría se puede medir en ch
+  const code = useMemo(() => lines.map((l) => l.replaceAll('\t', '    ')), [lines])
+  const html = useMemo(() => highlightLines(code.join('\n'), language), [code, language])
   return (
     <div className={`code ${onPick ? 'clickable' : ''}`}>
       <div className="head">
@@ -20,10 +22,11 @@ export function CodeView({ lines, language, title, onPick, marks = {} }: Props) 
       <div style={{ padding: '10px 0' }}>
         {html.map((l, idx) => {
           const n = idx + 1
+          const indent = code[idx].search(/\S|$/)
           return (
             <div key={n} className={`line ${marks[n] ?? ''}`} onClick={() => onPick?.(n)}>
               <span className="n">{n}</span>
-              <pre dangerouslySetInnerHTML={{ __html: l || ' ' }} />
+              <pre style={{ paddingLeft: `calc(4px + ${indent}ch)`, textIndent: `-${indent}ch` }} dangerouslySetInnerHTML={{ __html: l || ' ' }} />
             </div>
           )
         })}
