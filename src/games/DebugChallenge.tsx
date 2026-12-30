@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { config } from '../lib/config'
-import { SNIPPETS, parseSnippet, type ParsedSnippet } from '../data/debugSnippets'
+import { SNIPPETS } from '../data/debugSnippets'
+import type { Snippet } from '../data/parseSnippet'
 import { CodeView } from '../components/CodeView'
 import { TimerBar } from '../components/TimerBar'
 import { Mascot } from '../components/Mascot'
@@ -12,7 +13,6 @@ import type { PrizeCtx } from '../lib/prize'
 import { emitBugle } from '../lib/bugle/bus'
 
 const cfg = config.games.debug
-const PARSED = SNIPPETS.map(parseSnippet)
 const LEVEL_NAME = { 1: 'Muy fácil', 2: 'Fácil', 3: 'Medio' } as const
 
 interface Player { name: string; alive: boolean; hints: number; time: number; hits: number }
@@ -28,7 +28,7 @@ export function DebugChallenge({ onPrize }: { onPrize: (c: PrizeCtx) => void }) 
   const [queue, setQueue] = useState<string[]>([])
   const [turn, setTurn] = useState(0)
   const [results, setResults] = useState<Record<string, boolean>>({})
-  const [snippet, setSnippet] = useState<ParsedSnippet | null>(null)
+  const [snippet, setSnippet] = useState<Snippet | null>(null)
   const [marks, setMarks] = useState<Record<number, 'hint' | 'correct' | 'wrong' | 'answer'>>({})
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [eliminated, setEliminated] = useState<string[]>([])
@@ -53,10 +53,10 @@ export function DebugChallenge({ onPrize }: { onPrize: (c: PrizeCtx) => void }) 
   const left = useCountdown(cfg.secondsPerTurn, phase === 'play', () => finish('timeout'), snippet?.id)
 
   function pickSnippet(lv: 1 | 2 | 3) {
-    let pool = PARSED.filter((s) => s.level === lv && !used.current.has(s.id))
+    let pool = SNIPPETS.filter((s) => s.level === lv && !used.current.has(s.id))
     if (!pool.length) {
-      PARSED.filter((s) => s.level === lv).forEach((s) => used.current.delete(s.id))
-      pool = PARSED.filter((s) => s.level === lv)
+      SNIPPETS.filter((s) => s.level === lv).forEach((s) => used.current.delete(s.id))
+      pool = SNIPPETS.filter((s) => s.level === lv)
     }
     const s = pool[Math.floor(Math.random() * pool.length)]
     used.current.add(s.id)
